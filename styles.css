@@ -367,6 +367,18 @@ h2 {
 }
 
 /* Projects */
+.sub-heading {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.sub-heading-spaced {
+  margin-top: 1.75rem;
+}
+
 .project-list {
   display: flex;
   flex-direction: column;
@@ -424,7 +436,8 @@ h2 {
   background-color: var(--bg-chip);
 }
 
-.project-badge.opensource {
+.project-badge.opensource,
+.project-badge.live {
   color: var(--accent-badge-text);
   background-color: var(--accent-badge-bg);
   border-color: var(--accent-badge-border);
@@ -464,6 +477,139 @@ h2 {
 .project-tag {
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+/* Open Source Grid */
+.oss-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.oss-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.oss-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-hover);
+}
+
+.oss-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.oss-name {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.oss-arrow {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.oss-card:hover .oss-arrow {
+  color: var(--text-primary);
+}
+
+.oss-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.oss-lang {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Writing & Docs */
+.docs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.doc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.doc-row:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-hover);
+}
+
+.doc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.doc-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.doc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.doc-source {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background-color: var(--bg-chip);
+  color: var(--text-secondary);
+}
+
+.doc-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.docs-empty {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 8px;
+}
+
+.section-hidden {
+  display: none;
 }
 
 /* Interests */
@@ -624,8 +770,13 @@ kbd {
     align-items: start;
   }
 
+  .oss-grid,
   .interest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oss-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .contact-row {
@@ -709,6 +860,8 @@ kbd {
   }
 
   .project-card,
+  .oss-card,
+  .doc-row,
   .interest-item,
   .contact-card {
     break-inside: avoid;

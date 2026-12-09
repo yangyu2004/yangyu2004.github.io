@@ -22,10 +22,27 @@
 
 1. **个人简介 / 联系方式**：修改 `profile` 对象中的 `tagline`、`bio`、`email`、`github`。
 2. **技术栈**：在 `stack` 数组中增删分类或关键词。
-3. **项目列表**：在 `projects` 数组中增删对象；填了 `url` 会自动显示外链箭头 `↗`，留空则作为纯展示卡片。
-4. **兴趣方向**：修改 `interests` 数组。
+3. **自建与生产实践**：修改 `featuredProjects` 数组。
+4. **GitHub 开源项目**：修改 `openSourceProjects` 数组（支持自动 2 列卡片网格展示）。
+5. **文章与公开文档（支持 Google Docs / 飞书文档）**：往 `docs` 数组追加条目即可：
 
-> **隐私提醒**：本仓库为公开仓库，修改前请勿写入手机号、住址、身份证号或未脱敏的企业敏感信息。
+```js
+docs: [
+  {
+    title: "JVM 与高并发排障清单",
+    source: "Google Docs",
+    date: "2026-12",
+    summary: "线上 GC、线程池与锁竞争定位笔记。",
+    url: "https://docs.google.com/document/d/e/你的发布ID/pub",
+    note: "需海外网络",
+  },
+]
+```
+
+> **Google Docs 公开最佳实践**：
+> - 推荐在 Google Docs 菜单点击 **文件 → 共享 → 发布到网络（Publish to web）** 生成 `/pub` 链接，页面干净无编辑栏，也不易暴露个人账号菜单。
+> - 如面向国内直连访客（例如面试官未开代理），建议改用**飞书公开文档**、**GitHub Markdown** 或直接在本仓库放静态 HTML 页面，避免 `docs.google.com` 无法直连。
+> - **隐私提醒**：本仓库为公开仓库，修改前请勿写入手机号、住址、VPS 公网 IP、代理节点信息或未脱敏的企业敏感信息。
 
 ## 本地预览
 

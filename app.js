@@ -79,30 +79,33 @@
     });
   }
 
-  function renderProjects() {
-    var container = document.getElementById("project-list");
-    if (!container || !Array.isArray(data.projects)) return;
+  function renderFeaturedProjects() {
+    var container = document.getElementById("featured-project-list");
+    var list = data.featuredProjects || data.projects || [];
+    if (!container || !Array.isArray(list)) return;
     container.textContent = "";
 
-    data.projects.forEach(function (proj) {
+    list.forEach(function (proj) {
       var card = el("article", "project-card");
 
       var top = el("div", "project-top");
-      var h3 = el("h3", "project-title");
+      var h4 = el("h4", "project-title");
       if (proj.url) {
         var link = el("a", "", proj.name + " ↗");
         link.href = proj.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        h3.appendChild(link);
+        h4.appendChild(link);
       } else {
-        h3.textContent = proj.name;
+        h4.textContent = proj.name;
       }
-      top.appendChild(h3);
+      top.appendChild(h4);
 
       if (proj.badge) {
         var badgeClass =
-          proj.badge === "开源" ? "project-badge opensource" : "project-badge";
+          proj.badge === "开源" || proj.badge === "自建上线"
+            ? "project-badge live"
+            : "project-badge";
         top.appendChild(el("span", badgeClass, proj.badge));
       }
       card.appendChild(top);
@@ -127,6 +130,83 @@
       }
 
       container.appendChild(card);
+    });
+  }
+
+  function renderOpenSourceProjects() {
+    var container = document.getElementById("oss-project-grid");
+    var list = data.openSourceProjects || [];
+    if (!container || !Array.isArray(list)) return;
+    container.textContent = "";
+
+    list.forEach(function (repo) {
+      var card = el("a", "oss-card");
+      card.href = repo.url;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      var body = el("div", "");
+      var top = el("div", "oss-top");
+      top.appendChild(el("h4", "oss-name", repo.name));
+      top.appendChild(el("span", "oss-arrow mono", "↗"));
+      body.appendChild(top);
+      body.appendChild(el("p", "oss-summary", repo.summary));
+      card.appendChild(body);
+
+      if (repo.lang) {
+        card.appendChild(el("span", "oss-lang mono", repo.lang));
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function renderDocs() {
+    var section = document.getElementById("docs");
+    var navDocs = document.getElementById("nav-docs");
+    var container = document.getElementById("docs-list");
+    var list = Array.isArray(data.docs)
+      ? data.docs.filter(function (d) {
+          return d && d.title && d.url;
+        })
+      : [];
+
+    if (!container || !section) return;
+    container.textContent = "";
+
+    if (list.length === 0) {
+      // 无已发布文档时展示简洁说明，方便随时在 site-data.js 填入 Google Docs / 飞书公开链接
+      container.appendChild(
+        el(
+          "p",
+          "docs-empty",
+          "技术笔记与长文整理中，即将上线（支持 Google Docs / 飞书公开文档与站内阅读）。"
+        )
+      );
+      if (navDocs) navDocs.classList.remove("section-hidden");
+      return;
+    }
+
+    list.forEach(function (doc) {
+      var row = el("a", "doc-row");
+      row.href = doc.url;
+      row.target = "_blank";
+      row.rel = "noopener noreferrer";
+
+      var top = el("div", "doc-top");
+      top.appendChild(el("span", "doc-title", doc.title + " ↗"));
+
+      var meta = el("div", "doc-meta mono");
+      if (doc.source) meta.appendChild(el("span", "doc-source", doc.source));
+      if (doc.note) meta.appendChild(el("span", "", doc.note));
+      if (doc.date) meta.appendChild(el("span", "", doc.date));
+      top.appendChild(meta);
+      row.appendChild(top);
+
+      if (doc.summary) {
+        row.appendChild(el("p", "doc-summary", doc.summary));
+      }
+      container.appendChild(row);
     });
   }
 
@@ -222,7 +302,9 @@
 
   renderProfile();
   renderStack();
-  renderProjects();
+  renderFeaturedProjects();
+  renderOpenSourceProjects();
+  renderDocs();
   renderInterests();
   initControls();
 })();

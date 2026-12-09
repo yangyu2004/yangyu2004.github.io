@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>羊羽 · Java 后端 &amp; AI 应用工程 | yangyutopia.cv</title>
-  <meta name="description" content="羊羽的个人主页 — Java 后端开发与 AI Agent 全栈工程化实践，常住北京。" />
+  <meta name="description" content="羊羽的个人主页 — Java 后端开发、AI Agent 工程化与全栈开源实践，常住北京。" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0a0b0d" />
 
@@ -37,6 +37,7 @@
       <div class="topbar-actions">
         <a class="nav-link" href="#stack">技术栈</a>
         <a class="nav-link" href="#projects">项目</a>
+        <a class="nav-link" href="#docs" id="nav-docs">文档</a>
         <a class="nav-link" href="#contact">联系</a>
         <span class="nav-divider" aria-hidden="true"></span>
         <button type="button" class="icon-btn" id="btn-print" aria-label="打印或保存为 PDF" title="打印 / 导出 PDF">
@@ -75,8 +76,8 @@
         <p class="tagline" id="profile-tagline">Java 后端工程底座 × AI Agent 生产级全栈交付</p>
 
         <div class="bio" id="profile-bio">
-          <p>后端开发工程师，以 Java / Spring / MySQL / Redis 分布式与高并发工程为底座，专注将 LLM 与多 Agent 工作流真正落地到可观测、可控成本的生产系统中。</p>
-          <p>偏好克制、可靠、易维护的系统设计；工作之外常折腾 AI 编程工具链、自建 VPS 基础设施，也会做些小游戏和短剧创作实验。</p>
+          <p>后端开发工程师，以 Java / Spring / MySQL / Redis 分布式与高并发工程为底座，专注将 LLM 与多 Agent 工作流落地到可观测、可控成本的生产系统中。</p>
+          <p>偏好克制、可靠、易维护的工程设计；工作之外常做开源工具、AI 编程插件、WebSocket 联机桌游与自建 VPS 基础设施，也会折腾短剧创作实验。</p>
         </div>
 
         <div class="hero-actions" aria-label="快捷联系方式">
@@ -120,17 +121,30 @@
           <h2 id="heading-projects">项目与实践</h2>
           <span class="section-index" aria-hidden="true">02</span>
         </div>
-        <div class="project-list" id="project-list">
+
+        <h3 class="sub-heading">自建与生产实践</h3>
+        <div class="project-list" id="featured-project-list">
           <noscript>
-            <p class="noscript-note">开启 JavaScript 后可查看完整脱敏项目列表，或直接访问 <a href="https://github.com/yangyu2004">github.com/yangyu2004</a>。</p>
+            <p class="noscript-note">开启 JavaScript 查看完整项目列表，或直接访问 <a href="https://github.com/yangyu2004">github.com/yangyu2004</a>。</p>
           </noscript>
         </div>
+
+        <h3 class="sub-heading sub-heading-spaced">开源项目（GitHub）</h3>
+        <div class="oss-grid" id="oss-project-grid"></div>
+      </section>
+
+      <section class="section" id="docs" aria-labelledby="heading-docs">
+        <div class="section-head">
+          <h2 id="heading-docs">文章与文档</h2>
+          <span class="section-index" aria-hidden="true">03</span>
+        </div>
+        <div class="docs-list" id="docs-list"></div>
       </section>
 
       <section class="section" id="interests" aria-labelledby="heading-interests">
         <div class="section-head">
           <h2 id="heading-interests">兴趣与折腾</h2>
-          <span class="section-index" aria-hidden="true">03</span>
+          <span class="section-index" aria-hidden="true">04</span>
         </div>
         <div class="interest-grid" id="interest-grid"></div>
       </section>
@@ -138,7 +152,7 @@
       <section class="section" id="contact" aria-labelledby="heading-contact">
         <div class="section-head">
           <h2 id="heading-contact">联系方式</h2>
-          <span class="section-index" aria-hidden="true">04</span>
+          <span class="section-index" aria-hidden="true">05</span>
         </div>
         <div class="contact-card">
           <div class="contact-row">
