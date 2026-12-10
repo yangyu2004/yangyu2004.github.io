@@ -181,6 +181,11 @@
       "contact-location": (p.location || "北京") + tzSuffix,
       "footer-copy":
         "© " + (m.year || "2026") + " " + (p.name || "羊羽") + " · " + (m.domain || "yangyutopia.cv"),
+      "print-domain":
+        "https://" +
+        (m.domain || "yangyutopia.cv") +
+        (p.email ? " · " + p.email : "") +
+        (p.github && p.github.username ? " · github.com/" + p.github.username : ""),
     };
 
     Object.keys(map).forEach(function (id) {
@@ -868,21 +873,27 @@
     } catch (_) {}
   }
 
-  /* Backdrop click light-dismiss fallback (supports browsers without <dialog closedby="any">) */
+  /* Backdrop click light-dismiss fallback (for browsers without <dialog closedby="any">, e.g. Safari) */
   function attachLightDismissFallback(dialog) {
     if (!dialog) return;
-    dialog.addEventListener("click", function (event) {
-      if (!dialog.open || event.target !== dialog) return;
-      var rect = dialog.getBoundingClientRect();
-      var isDialogContent =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!isDialogContent) {
-        dialog.close();
-      }
-    });
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      var pointerDownOnDialog = false;
+      dialog.addEventListener("pointerdown", function (event) {
+        pointerDownOnDialog = event.target === dialog;
+      });
+      dialog.addEventListener("click", function (event) {
+        if (!dialog.open || !pointerDownOnDialog || event.target !== dialog) return;
+        var rect = dialog.getBoundingClientRect();
+        var isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isDialogContent) {
+          dialog.close();
+        }
+      });
+    }
   }
 
   /* 7. Command Palette (⌘K / Ctrl+K — ARIA 1.2 Combobox + Gliding Selection Pill) */

@@ -118,10 +118,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 .mono,
 .brand,
 .handle,
@@ -1818,6 +1814,9 @@ kbd {
 
 /* Native Modal Dialogs (overflow: hidden + border-deducted surface fixes 2px outer double-scrollbar) */
 dialog.modal-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -1890,7 +1889,7 @@ dialog.modal-dialog::backdrop {
 
 .cmd-dialog {
   width: min(92vw, 36rem);
-  margin-top: min(12vh, 6rem);
+  margin: min(12vh, 5.5rem) auto auto;
   max-height: min(72vh, 30rem);
 }
 
@@ -2297,6 +2296,12 @@ dialog.modal-dialog::backdrop {
   }
 }
 
+@media (max-width: 639px) {
+  .hero-meta .sep {
+    display: none;
+  }
+}
+
 @media (max-width: 479px) {
   .telemetry-grid {
     grid-template-columns: 1fr;
@@ -2344,6 +2349,11 @@ dialog.modal-dialog::backdrop {
 }
 
 /* Print-Friendly Executive Engineering CV */
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}
+
 @media print {
   :root,
   [data-theme="dark"],
@@ -2366,13 +2376,6 @@ dialog.modal-dialog::backdrop {
     --accent-badge-border: #a7f3d0;
     --core-tag-bg: #f3f4f6;
     --core-tag-border: #9ca3af;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
   }
 
   *,
@@ -2447,6 +2450,19 @@ dialog.modal-dialog::backdrop {
     gap: 0.5rem;
   }
 
+  .stack-group {
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .contact-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
   .project-card[hidden] {
     display: block !important;
   }
@@ -2459,19 +2475,42 @@ dialog.modal-dialog::backdrop {
     display: inline-block !important;
   }
 
+  .project-details {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
   .project-details-body {
-    padding-top: 0.25rem;
+    padding-top: 0;
+    gap: 0.5rem;
+  }
+
+  .section-head,
+  .sub-heading,
+  .sub-heading-row,
+  .timeline-header,
+  .project-top {
+    break-after: avoid;
   }
 
   .timeline-card,
-  .project-card,
+  .project-card {
+    padding: 0.65rem 0.75rem;
+    box-shadow: none;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .telemetry-card,
+  .principle-card,
+  .arch-flow-box,
+  .guardrail-box,
   .oss-card,
   .creative-card,
-  .principle-card,
   .doc-row,
   .contact-card {
     break-inside: avoid;
-    padding: 0.65rem 0.75rem;
+    padding: 0.6rem 0.75rem;
     box-shadow: none;
     transform: none !important;
     filter: none !important;
