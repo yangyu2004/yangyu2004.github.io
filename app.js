@@ -4,10 +4,11 @@
   var data = window.SITE_DATA;
   if (!data) return;
 
+  var activeRoleLens = resolveInitialRoleLens();
   var activeCategory = "all";
   var activeStackFilter = "all";
   var currentDocId = null;
-  var prePrintOpenStates = null;
+  var prePrintFilterState = null;
   var cmdItems = [];
   var filteredCmdItems = [];
   var activeCmdIndex = 0;
@@ -60,6 +61,76 @@
       );
     } catch (_) {
       return false;
+    }
+  }
+
+  function findRoleLensById(roleId) {
+    var lenses = Array.isArray(data.roleLenses) ? data.roleLenses : [];
+    for (var i = 0; i < lenses.length; i++) {
+      if (lenses[i] && lenses[i].id === roleId) return lenses[i];
+    }
+    return null;
+  }
+
+  function resolveInitialRoleLens() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var allRoles = params.getAll("role");
+      var rawRole = (params.get("role") || "").trim();
+      var normalized = rawRole.toLowerCase();
+      var resolved =
+        normalized && findRoleLensById(normalized) ? normalized : "all";
+
+      var needsCleanup =
+        (resolved === "all" && allRoles.length > 0) ||
+        (resolved !== "all" && (allRoles.length > 1 || rawRole !== resolved));
+
+      if (needsCleanup) {
+        params.delete("role");
+        if (resolved !== "all") {
+          params.set("role", resolved);
+        }
+        var qs = params.toString();
+        var cleanedUrl =
+          window.location.pathname +
+          (qs ? "?" + qs : "") +
+          (window.location.hash || "");
+        history.replaceState(null, "", cleanedUrl);
+      }
+      return resolved;
+    } catch (_) {}
+    return "all";
+  }
+
+  function getActiveRoleLensObject() {
+    return findRoleLensById(activeRoleLens) || findRoleLensById("all") || null;
+  }
+
+  /* Scroll a child tab/link horizontally inside an overflow-x scroller without vertical page jump */
+  function scrollChildHorizontallyIntoView(scroller, child, animate) {
+    if (!scroller || !child) return;
+    if (scroller.scrollWidth <= scroller.clientWidth + 2) return;
+    var pad = 16;
+    var cLeft = child.offsetLeft;
+    var cRight = cLeft + child.offsetWidth;
+    var viewLeft = scroller.scrollLeft;
+    var viewRight = viewLeft + scroller.clientWidth;
+    var targetLeft = null;
+
+    if (cLeft - pad < viewLeft) {
+      targetLeft = Math.max(0, cLeft - pad);
+    } else if (cRight + pad > viewRight) {
+      targetLeft = Math.min(
+        scroller.scrollWidth - scroller.clientWidth,
+        cRight - scroller.clientWidth + pad
+      );
+    }
+
+    if (targetLeft !== null && typeof scroller.scrollTo === "function") {
+      scroller.scrollTo({
+        left: targetLeft,
+        behavior: animate && !prefersReducedMotion() ? "smooth" : "auto",
+      });
     }
   }
 
@@ -155,14 +226,52 @@
     node.addEventListener("animationend", cleanup);
   }
 
-  /* 1. Profile & Telemetry */
+  /* 1. Profile, Role Lens Switcher & Telemetry */
+  function syncProfileTextForLens(animate) {
+    var p = data.profile || {};
+    var m = data.meta || {};
+    var lens = getActiveRoleLensObject();
+
+    var activeStatus = (lens && lens.status) || p.status || "";
+    var activeTagline = (lens && lens.tagline) || p.tagline || "";
+    var activeBio = (lens && Array.isArray(lens.bio) && lens.bio) || p.bio || [];
+    var activeLensNote = (lens && lens.lensNote) || "";
+
+    if (m.domain) {
+      var roleTitleSuffix =
+        lens && lens.id !== "all" && lens.label
+          ? "羊羽 · " + lens.label + " | " + m.domain
+          : (m.title || "羊羽") + " | " + m.domain;
+      document.title = roleTitleSuffix;
+    }
+
+    var statusNode = document.getElementById("profile-status");
+    if (statusNode) statusNode.textContent = activeStatus;
+
+    var taglineNode = document.getElementById("profile-tagline");
+    if (taglineNode) {
+      taglineNode.textContent = activeTagline;
+      if (animate) triggerSilkyReveal(taglineNode, 0);
+    }
+
+    var bioWrap = document.getElementById("profile-bio");
+    if (bioWrap && Array.isArray(activeBio)) {
+      bioWrap.textContent = "";
+      activeBio.forEach(function (paragraph) {
+        bioWrap.appendChild(el("p", "", paragraph));
+      });
+      if (animate) triggerSilkyReveal(bioWrap, 18);
+    }
+
+    var noteNode = document.getElementById("role-lens-note");
+    if (noteNode) {
+      noteNode.textContent = activeLensNote;
+    }
+  }
+
   function renderProfile() {
     var p = data.profile || {};
     var m = data.meta || {};
-
-    if (m.title && m.domain) {
-      document.title = m.title + " | " + m.domain;
-    }
 
     var brand = document.getElementById("brand-domain");
     if (brand && m.domain) brand.textContent = m.domain;
@@ -170,11 +279,9 @@
     var tzSuffix = p.timezone ? " · " + p.timezone : " · UTC+8";
     var map = {
       "profile-location": p.location || "北京",
-      "profile-status": p.status || "",
       "meta-updated": m.updatedAt ? "Updated " + m.updatedAt : "",
       "profile-name": p.name || "羊羽",
       "profile-handle": p.handle || "@yangyu2004",
-      "profile-tagline": p.tagline || "",
       "hero-email-text": p.email || "",
       "contact-email": p.email || "",
       "contact-focus": p.focusRoles || p.status || "",
@@ -182,10 +289,12 @@
       "footer-copy":
         "© " + (m.year || "2026") + " " + (p.name || "羊羽") + " · " + (m.domain || "yangyutopia.cv"),
       "print-domain":
-        "https://" +
-        (m.domain || "yangyutopia.cv") +
+        (p.location || "北京") +
         (p.email ? " · " + p.email : "") +
-        (p.github && p.github.username ? " · github.com/" + p.github.username : ""),
+        (p.github && p.github.username ? " · github.com/" + p.github.username : "") +
+        " · https://" +
+        (m.domain || "yangyutopia.cv"),
+      "telemetry-footnote": data.telemetryFootnote || "",
     };
 
     Object.keys(map).forEach(function (id) {
@@ -193,13 +302,7 @@
       if (node && map[id]) node.textContent = map[id];
     });
 
-    var bioWrap = document.getElementById("profile-bio");
-    if (bioWrap && Array.isArray(p.bio)) {
-      bioWrap.textContent = "";
-      p.bio.forEach(function (paragraph) {
-        bioWrap.appendChild(el("p", "", paragraph));
-      });
-    }
+    syncProfileTextForLens(false);
 
     if (p.github && isSafeUrl(p.github.url)) {
       var ghHero = document.getElementById("hero-github");
@@ -222,8 +325,113 @@
     }
   }
 
+  function syncRoleLensPill(animate) {
+    var wrap = document.getElementById("role-lens-tabs");
+    var pill = document.getElementById("role-lens-pill");
+    if (!wrap || !pill) return;
+    var activeBtn = wrap.querySelector('.role-lens-btn[aria-pressed="true"]');
+    moveSlidingPill(wrap, pill, activeBtn, animate);
+  }
+
+  function renderRoleLensTabs() {
+    var wrap = document.getElementById("role-lens-tabs");
+    var shell = document.getElementById("role-lens-shell");
+    var lenses = Array.isArray(data.roleLenses) ? data.roleLenses : [];
+    if (!wrap || lenses.length === 0) {
+      if (shell) shell.hidden = true;
+      return;
+    }
+
+    wrap.textContent = "";
+    var pill = el("span", "role-lens-pill");
+    pill.id = "role-lens-pill";
+    pill.setAttribute("aria-hidden", "true");
+    wrap.appendChild(pill);
+
+    lenses.forEach(function (lens) {
+      var btn = el("button", "role-lens-btn", lens.label);
+      btn.type = "button";
+      btn.setAttribute("data-role", lens.id);
+      btn.setAttribute("aria-pressed", lens.id === activeRoleLens ? "true" : "false");
+      btn.addEventListener("click", function () {
+        if (activeRoleLens === lens.id) return;
+        applyRoleLens(lens.id, true, true);
+      });
+      wrap.appendChild(btn);
+    });
+
+    syncRoleLensPill(false);
+    var activeBtn = wrap.querySelector('.role-lens-btn[aria-pressed="true"]');
+    scrollChildHorizontallyIntoView(wrap, activeBtn, false);
+  }
+
+  function buildRoleShareUrl(roleId) {
+    var base = window.location.origin + window.location.pathname;
+    if (!roleId || roleId === "all") return base;
+    return base + "?role=" + encodeURIComponent(roleId);
+  }
+
+  function syncRoleQueryToHistory(roleId, usePush) {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      if (!roleId || roleId === "all") {
+        params.delete("role");
+      } else {
+        params.set("role", roleId);
+      }
+      var qs = params.toString();
+      var nextUrl =
+        window.location.pathname +
+        (qs ? "?" + qs : "") +
+        (window.location.hash || "");
+      var currentUrl =
+        window.location.pathname +
+        (window.location.search || "") +
+        (window.location.hash || "");
+      if (nextUrl === currentUrl) return;
+      if (usePush) {
+        history.pushState(null, "", nextUrl);
+      } else {
+        history.replaceState(null, "", nextUrl);
+      }
+    } catch (_) {}
+  }
+
+  function applyRoleLens(roleId, animate, updateUrl) {
+    if (!findRoleLensById(roleId)) roleId = "all";
+    activeRoleLens = roleId;
+
+    var wrap = document.getElementById("role-lens-tabs");
+    var activeBtn = null;
+    if (wrap) {
+      var btns = wrap.querySelectorAll(".role-lens-btn");
+      Array.prototype.forEach.call(btns, function (btn) {
+        var matched = btn.getAttribute("data-role") === activeRoleLens;
+        btn.setAttribute("aria-pressed", matched ? "true" : "false");
+        if (matched) activeBtn = btn;
+      });
+    }
+
+    var btnCopyRole = document.getElementById("btn-copy-role-link");
+    if (btnCopyRole) btnCopyRole.removeAttribute("data-copied");
+
+    syncRoleLensPill(Boolean(animate));
+    scrollChildHorizontallyIntoView(wrap, activeBtn, Boolean(animate));
+    syncProfileTextForLens(Boolean(animate));
+
+    activeCategory = "all";
+    renderFeaturedProjects(Boolean(animate));
+    applyProjectFilter(false);
+
+    if (updateUrl) {
+      syncRoleQueryToHistory(activeRoleLens, true);
+    }
+  }
+
   function parseTelemetryToken(raw) {
     if (typeof raw !== "string") return null;
+    /* Skip arrow comparison metrics (e.g., "9.62s → 8ms") so latency never counts upward */
+    if (raw.indexOf("→") !== -1) return null;
     var match = raw.match(/^([^\d]*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
     if (!match) return null;
     var prefix = match[1];
@@ -342,7 +550,11 @@
     container.textContent = "";
 
     data.experiences.forEach(function (exp, idx) {
-      var card = el("article", "timeline-card");
+      var hasBullets = Array.isArray(exp.highlights) && exp.highlights.length > 0;
+      var card = el(
+        "article",
+        hasBullets ? "timeline-card" : "timeline-card timeline-card-compact"
+      );
 
       var header = el("div", "timeline-header");
       var titleRow = el("div", "timeline-title-row");
@@ -363,7 +575,7 @@
         card.appendChild(el("p", "timeline-summary", exp.summary));
       }
 
-      if (Array.isArray(exp.highlights) && exp.highlights.length > 0) {
+      if (hasBullets) {
         var ul = el("ul", "timeline-bullets");
         exp.highlights.forEach(function (bullet) {
           ul.appendChild(el("li", "", bullet));
@@ -467,7 +679,27 @@
     });
   }
 
-  /* 4. Flagship Projects, Category Filter & Native <details> Deep-Dive */
+  /* 4. Flagship Projects, Role-Driven Ordering, Category Filter & Native <details> Deep-Dive */
+  function getOrderedProjectsForActiveLens() {
+    var list = Array.isArray(data.featuredProjects) ? data.featuredProjects.slice() : [];
+    var lens = getActiveRoleLensObject();
+    if (!lens || !Array.isArray(lens.projectOrder) || lens.projectOrder.length === 0) {
+      return list;
+    }
+
+    var orderMap = {};
+    lens.projectOrder.forEach(function (id, idx) {
+      orderMap[id] = idx;
+    });
+
+    list.sort(function (a, b) {
+      var rankA = Object.prototype.hasOwnProperty.call(orderMap, a.id) ? orderMap[a.id] : 999;
+      var rankB = Object.prototype.hasOwnProperty.call(orderMap, b.id) ? orderMap[b.id] : 999;
+      return rankA - rankB;
+    });
+    return list;
+  }
+
   function syncProjectFilterPill(animate) {
     var filterWrap = document.getElementById("project-filters");
     var pill = document.getElementById("filter-pill");
@@ -516,13 +748,17 @@
   }
 
   function applyProjectFilter(animate) {
+    var filterWrap = document.getElementById("project-filters");
     var filterBtns = document.querySelectorAll("#project-filters .filter-btn");
+    var activeBtn = null;
     Array.prototype.forEach.call(filterBtns, function (btn) {
       var isMatch = btn.getAttribute("data-category") === activeCategory;
       btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      if (isMatch) activeBtn = btn;
     });
 
     syncProjectFilterPill(Boolean(animate));
+    scrollChildHorizontallyIntoView(filterWrap, activeBtn, Boolean(animate));
 
     var cards = document.querySelectorAll("#featured-project-list .project-card");
     var visibleIdx = 0;
@@ -569,9 +805,9 @@
     if (collapseLabel) collapseLabel.setAttribute("aria-hidden", allOpen ? "false" : "true");
   }
 
-  function renderFeaturedProjects() {
+  function renderFeaturedProjects(animate) {
     var container = document.getElementById("featured-project-list");
-    var list = data.featuredProjects || [];
+    var list = getOrderedProjectsForActiveLens();
     if (!container || !Array.isArray(list)) return;
     container.textContent = "";
 
@@ -579,6 +815,8 @@
       var card = el("article", "project-card");
       if (proj.id) card.id = "proj-" + proj.id;
       if (proj.category) card.setAttribute("data-category", proj.category);
+      /* Top 4 projects of the active Role Lens print into the 2-page executive PDF */
+      card.setAttribute("data-print-rank", index < 4 ? "primary" : "secondary");
 
       var top = el("div", "project-top");
       var h3 = el("h3", "project-title");
@@ -595,9 +833,8 @@
 
       if (proj.badge) {
         var isLive =
-          proj.badge.indexOf("核心") !== -1 ||
-          proj.badge.indexOf("自建") !== -1 ||
-          proj.badge.indexOf("开源") !== -1;
+          proj.badge.indexOf("核心生产") !== -1 ||
+          proj.badge.indexOf("企业级") !== -1;
         top.appendChild(el("span", isLive ? "project-badge live" : "project-badge", proj.badge));
       }
       card.appendChild(top);
@@ -612,13 +849,34 @@
         card.appendChild(metricsWrap);
       }
 
-      if (Array.isArray(proj.tags) && proj.tags.length > 0) {
-        var ul = el("ul", "project-tags");
-        proj.tags.forEach(function (tag, idx) {
-          var suffix = idx < proj.tags.length - 1 ? " ·" : "";
-          ul.appendChild(el("li", "project-tag", tag + suffix));
-        });
-        card.appendChild(ul);
+      var hasTags = Array.isArray(proj.tags) && proj.tags.length > 0;
+      var relatedDoc = proj.relatedDocId ? findDocById(proj.relatedDocId) : null;
+
+      if (hasTags || relatedDoc) {
+        var metaRow = el("div", "project-meta-row");
+        if (hasTags) {
+          var ul = el("ul", "project-tags");
+          proj.tags.forEach(function (tag, idx) {
+            var suffix = idx < proj.tags.length - 1 ? " ·" : "";
+            ul.appendChild(el("li", "project-tag", tag + suffix));
+          });
+          metaRow.appendChild(ul);
+        }
+
+        if (relatedDoc) {
+          var docBtn = el(
+            "button",
+            "project-doc-btn print-hide",
+            proj.relatedDocLabel || "阅读关联排障手记 →"
+          );
+          docBtn.type = "button";
+          docBtn.addEventListener("click", function () {
+            openDocModal(relatedDoc.id);
+          });
+          metaRow.appendChild(docBtn);
+        }
+
+        card.appendChild(metaRow);
       }
 
       var hasDeepDive =
@@ -627,12 +885,14 @@
         proj.guardrails;
 
       if (hasDeepDive) {
-        var details = el("details", "project-details");
+        var details = el("details", "project-details print-hide");
         if (index === 0) details.open = true;
 
         /* Never place h2/h3/h4 inside <summary> (preserves screen reader heading navigation) */
         var summary = el("summary", "project-details-summary");
-        summary.appendChild(el("span", "", "架构拓扑、关键技术突破与生产护栏"));
+        summary.appendChild(
+          el("span", "", proj.detailsTitle || "展开架构拓扑、关键突破与生产护栏")
+        );
         details.appendChild(summary);
 
         var body = el("div", "project-details-body");
@@ -663,6 +923,9 @@
       }
 
       container.appendChild(card);
+      if (animate) {
+        triggerSilkyReveal(card, index * 18);
+      }
     });
 
     syncToggleAllButtonState();
@@ -692,8 +955,11 @@
       top.appendChild(titleGroup);
 
       var right = el("div", "oss-meta-right");
-      if (repo.stars) right.appendChild(el("span", "oss-stars", repo.stars));
-      right.appendChild(el("span", "oss-arrow mono", "↗"));
+      if (repo.stars) right.appendChild(el("span", "oss-stars print-hide", repo.stars));
+      if (repo.repoDisplay) {
+        right.appendChild(el("span", "oss-repo-url mono print-only", repo.repoDisplay));
+      }
+      right.appendChild(el("span", "oss-arrow mono print-hide", "↗"));
       top.appendChild(right);
       card.appendChild(top);
 
@@ -801,10 +1067,10 @@
     return null;
   }
 
-  function openDocModal(docId) {
+  function openDocModal(docId, skipHistoryPush) {
     var doc = findDocById(docId);
     var dialog = document.getElementById("doc-dialog");
-    if (!doc || !dialog || !Array.isArray(doc.sections)) return;
+    if (!doc || !dialog || !Array.isArray(doc.sections)) return false;
 
     var cmdDialog = document.getElementById("cmd-dialog");
     if (cmdDialog && cmdDialog.open) cmdDialog.close();
@@ -868,9 +1134,19 @@
     }
     if (scrollEl) scrollEl.scrollTop = 0;
 
-    try {
-      history.replaceState(null, "", "#doc=" + encodeURIComponent(doc.id));
-    } catch (_) {}
+    if (!skipHistoryPush) {
+      try {
+        var targetHash = "#doc=" + encodeURIComponent(doc.id);
+        if (window.location.hash !== targetHash) {
+          history.pushState(
+            null,
+            "",
+            window.location.pathname + window.location.search + targetHash
+          );
+        }
+      } catch (_) {}
+    }
+    return true;
   }
 
   /* Backdrop click light-dismiss fallback (for browsers without <dialog closedby="any">, e.g. Safari) */
@@ -900,8 +1176,8 @@
   function buildCommandIndex() {
     var items = [
       {
-        title: "导出 / 打印完整排版简历 PDF",
-        sub: "自动展开全部系统架构细节并调用浏览器打印 (⌘P)",
+        title: "导出 / 打印 2 页精简简历 PDF",
+        sub: "按当前选中的岗位视角导出白底黑字 2 页简历 (⌘P)",
         kind: "快捷操作",
         keywords: "pdf print resume cv 打印 导出 简历",
         run: function () {
@@ -932,7 +1208,7 @@
       },
       {
         title: "展开全部代表系统架构细节",
-        sub: "一次性展开 6 大核心系统的拓扑图与工程护栏",
+        sub: "一次性展开 7 大代表系统的拓扑图与工程护栏",
         kind: "快捷操作",
         keywords: "expand architecture 展开 架构 拓扑",
         run: function () {
@@ -954,6 +1230,19 @@
         },
       },
     ];
+
+    (data.roleLenses || []).forEach(function (lens) {
+      items.push({
+        title: "切换岗位视角：" + lens.label,
+        sub: lens.tagline || "",
+        kind: "岗位视角",
+        keywords: "role lens 岗位 视角 面试 " + lens.id + " " + lens.label + " " + (lens.status || ""),
+        run: function () {
+          applyRoleLens(lens.id, true, true);
+          scrollToTarget("top");
+        },
+      });
+    });
 
     (data.docs || []).forEach(function (doc) {
       if (!doc || !doc.title) return;
@@ -1021,7 +1310,7 @@
       { id: "projects", name: "跳转至：03 代表系统与架构深潜" },
       { id: "opensource", name: "跳转至：04 原创开源与跨端工程实验室" },
       { id: "docs", name: "跳转至：05 实战排障与技术深度手记" },
-      { id: "contact", name: "跳转至：06 联系方式与协作" },
+      { id: "contact", name: "跳转至：06 联系方式与岗位意向" },
     ].forEach(function (sec) {
       items.push({
         title: sec.name,
@@ -1197,7 +1486,7 @@
     item.run();
   }
 
-  /* 8. Utilities: In-Place Morphing Clipboard, Flicker-Free Theme, Print & Gliding Nav Spy */
+  /* 8. Utilities: In-Place Morphing Clipboard, Flicker-Free Theme, 2-Page Print & Gliding Nav Spy */
   var toastTimer = null;
   function showToast(msg) {
     var toast = document.getElementById("toast");
@@ -1305,28 +1594,36 @@
 
   function prepareForPrint() {
     finalizeTelemetryValues();
-    if (prePrintOpenStates !== null) return;
-
     var docDialog = document.getElementById("doc-dialog");
     var cmdDialog = document.getElementById("cmd-dialog");
     if (docDialog && docDialog.open) docDialog.close();
     if (cmdDialog && cmdDialog.open) cmdDialog.close();
 
-    var allDetails = document.querySelectorAll("#featured-project-list .project-details");
-    prePrintOpenStates = [];
-    Array.prototype.forEach.call(allDetails, function (d) {
-      prePrintOpenStates.push({ node: d, wasOpen: d.open });
-      d.open = true;
-    });
+    if (prePrintFilterState === null) {
+      prePrintFilterState = {
+        category: activeCategory,
+        stackFilter: activeStackFilter,
+      };
+      if (activeCategory !== "all") {
+        activeCategory = "all";
+        applyProjectFilter(false);
+      }
+      if (activeStackFilter !== "all") {
+        applyStackFilter("all", false);
+      }
+    }
   }
 
   function restoreAfterPrint() {
-    if (!prePrintOpenStates) return;
-    prePrintOpenStates.forEach(function (entry) {
-      entry.node.open = entry.wasOpen;
-    });
-    prePrintOpenStates = null;
-    syncToggleAllButtonState();
+    if (!prePrintFilterState) return;
+    if (prePrintFilterState.category !== activeCategory) {
+      activeCategory = prePrintFilterState.category;
+      applyProjectFilter(false);
+    }
+    if (prePrintFilterState.stackFilter !== activeStackFilter) {
+      applyStackFilter(prePrintFilterState.stackFilter, false);
+    }
+    prePrintFilterState = null;
   }
 
   function triggerPrint() {
@@ -1334,11 +1631,34 @@
     window.print();
   }
 
-  function checkInitialHashRoute() {
+  function syncDocModalWithUrlHash() {
     var hash = window.location.hash || "";
+    var dialog = document.getElementById("doc-dialog");
     if (hash.indexOf("#doc=") === 0) {
-      var docId = decodeURIComponent(hash.slice(5));
-      openDocModal(docId);
+      var docId = "";
+      try {
+        docId = decodeURIComponent(hash.slice(5));
+      } catch (_) {
+        docId = "";
+      }
+      if (docId && findDocById(docId)) {
+        if (currentDocId !== docId || !(dialog && dialog.open)) {
+          openDocModal(docId, true);
+        }
+        return;
+      }
+      /* Clean malformed or nonexistent #doc= fragment */
+      try {
+        history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+      } catch (_) {}
+    }
+
+    if (dialog && dialog.open) {
+      dialog.close();
     }
   }
 
@@ -1405,7 +1725,7 @@
         var sec = document.getElementById(sectionIds[i]);
         if (sec) {
           var rect = sec.getBoundingClientRect();
-          if (rect.top <= 140) {
+          if (rect.top <= 148) {
             currentSection = sectionIds[i];
           }
         }
@@ -1419,11 +1739,13 @@
       var sectionChanged = currentSection !== activeNavSection;
       activeNavSection = currentSection;
 
+      var activeLinkNode = null;
       Array.prototype.forEach.call(navLinks, function (link) {
         var isCurrent = link.getAttribute("data-section") === currentSection;
         link.classList.toggle("active", isCurrent);
         if (isCurrent) {
-          link.setAttribute("aria-current", "true");
+          link.setAttribute("aria-current", "location");
+          activeLinkNode = link;
         } else {
           link.removeAttribute("aria-current");
         }
@@ -1434,6 +1756,7 @@
         syncNavPill(false);
       } else if (sectionChanged && !hoveredNavLink) {
         syncNavPill(true);
+        scrollChildHorizontallyIntoView(navWrap, activeLinkNode, true);
       }
     }
 
@@ -1453,6 +1776,7 @@
   function initResizeObservers() {
     var resyncAllPills = function () {
       syncNavPill(false);
+      syncRoleLensPill(false);
       syncStackFilterPill(false);
       syncProjectFilterPill(false);
       syncCmdActivePill(false);
@@ -1462,7 +1786,13 @@
       var ro = new ResizeObserver(function () {
         resyncAllPills();
       });
-      ["nav-links", "stack-filters", "project-filters", "cmd-list-viewport"].forEach(function (id) {
+      [
+        "nav-links",
+        "role-lens-tabs",
+        "stack-filters",
+        "project-filters",
+        "cmd-list-viewport",
+      ].forEach(function (id) {
         var node = document.getElementById(id);
         if (node) ro.observe(node);
       });
@@ -1495,6 +1825,16 @@
         });
       }
     });
+
+    var btnCopyRoleLink = document.getElementById("btn-copy-role-link");
+    if (btnCopyRoleLink) {
+      btnCopyRoleLink.addEventListener("click", function () {
+        var lens = getActiveRoleLensObject();
+        var url = buildRoleShareUrl(activeRoleLens);
+        var label = lens && lens.label ? lens.label : "当前";
+        copyText(url, "已复制「" + label + "」视角链接", btnCopyRoleLink);
+      });
+    }
 
     /* Stack Segmented Filter */
     var stackFilterWrap = document.getElementById("stack-filters");
@@ -1567,6 +1907,7 @@
         var shareUrl =
           window.location.origin +
           window.location.pathname +
+          window.location.search +
           "#doc=" +
           encodeURIComponent(currentDocId);
         copyText(shareUrl, "已复制文章直链", btnCopyDocLink);
@@ -1635,16 +1976,24 @@
       }
     });
 
-    window.addEventListener("hashchange", checkInitialHashRoute);
+    window.addEventListener("hashchange", syncDocModalWithUrlHash);
+    window.addEventListener("popstate", function () {
+      var nextRole = resolveInitialRoleLens();
+      if (nextRole !== activeRoleLens) {
+        applyRoleLens(nextRole, false, false);
+      }
+      syncDocModalWithUrlHash();
+    });
   }
 
   renderProfile();
+  renderRoleLensTabs();
   renderTelemetry();
   renderExperiences();
   renderPrinciples();
   renderStack();
   renderProjectFilters();
-  renderFeaturedProjects();
+  renderFeaturedProjects(false);
   renderOpenSourceProjects();
   renderCreativeSystems();
   renderDocs();
@@ -1652,5 +2001,5 @@
   initControls();
   initScrollTelemetryAndNavPill();
   initResizeObservers();
-  checkInitialHashRoute();
+  syncDocModalWithUrlHash();
 })();

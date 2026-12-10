@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>羊羽 · Java 后端 &amp; AI 系统工程 | yangyutopia.cv</title>
-  <meta name="description" content="羊羽 (@yangyu2004) 的个人技术主页与在线履历 — 以 Java 后端与数据工程为底座，构建可观测、可评测、可控成本的生产级 AI Agent 与全栈系统。" />
+  <title>羊羽 · AI 应用 / Agent 系统与 Java 后端工程 | yangyutopia.cv</title>
+  <meta name="description" content="羊羽 (@yangyu2004) 的个人技术主页与在线履历 — 扎根业务现场，以 Java 后端与数据工程为底座，交付可观测、可评测、可控成本的生产级 AI 与 Agent 系统。" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#090a0d" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="羊羽 · Java 后端 &amp; AI 系统工程 | yangyutopia.cv" />
-  <meta property="og:description" content="以高并发后端与数据工程为底座，构建可观测、可评测、可控成本的生产级 AI 系统。" />
+  <meta property="og:title" content="羊羽 · AI 应用 / Agent 系统与 Java 后端工程 | yangyutopia.cv" />
+  <meta property="og:description" content="扎根业务现场，用状态机、数据工程与评测闭环交付可控成本的生产级 AI 系统。" />
   <meta property="og:url" content="https://yangyutopia.cv/" />
 
   <link rel="canonical" href="https://yangyutopia.cv/" />
@@ -25,7 +25,7 @@
       "alternateName": "yangyu2004",
       "url": "https://yangyutopia.cv/",
       "email": "yangyutopia@gmail.com",
-      "jobTitle": "Java 后端 & AI 系统工程师",
+      "jobTitle": "AI 应用 / Agent 系统与 Java 后端工程师",
       "sameAs": ["https://github.com/yangyu2004"]
     }
   </script>
@@ -78,7 +78,7 @@
           <kbd class="cmd-kbd">⌘K</kbd>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-print" aria-label="打印或导出简历 PDF" title="打印 / 导出简历 PDF (⌘P)">
+        <button type="button" class="icon-btn" id="btn-print" aria-label="导出 2 页精简简历 PDF" title="导出当前岗位视角的 2 页精简简历 PDF (⌘P)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 6 2 18 2 18 9" />
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
@@ -101,7 +101,7 @@
 
   <div class="page">
     <main id="main">
-      <!-- Hero & Engineering Telemetry -->
+      <!-- Hero, Role Lens Switcher & Outcome Telemetry -->
       <section class="hero" id="top" aria-labelledby="profile-name">
         <div class="hero-meta">
           <span class="status-pill">
@@ -109,7 +109,7 @@
             <span id="profile-location">北京</span>
           </span>
           <span class="sep" aria-hidden="true">/</span>
-          <span id="profile-status">Java 后端底座 · 企业级 AI Agent 与全栈系统工程</span>
+          <span id="profile-status">生产级 AI 应用与 Agent 系统工程 · Java 后端底座</span>
           <span class="sep print-hide" aria-hidden="true">·</span>
           <span class="mono meta-updated print-hide" id="meta-updated">Updated 2026.12</span>
         </div>
@@ -117,14 +117,29 @@
         <div class="hero-title-row">
           <h1 id="profile-name">羊羽</h1>
           <span class="handle" id="profile-handle">@yangyu2004</span>
-          <span class="print-only mono print-domain" id="print-domain">https://yangyutopia.cv · yangyutopia@gmail.com · github.com/yangyu2004</span>
+          <span class="print-only mono print-domain" id="print-domain">北京 · yangyutopia@gmail.com · github.com/yangyu2004 · https://yangyutopia.cv</span>
         </div>
 
-        <p class="tagline" id="profile-tagline">以高并发后端与数据工程为底座，构建可观测、可评测、可控成本的生产级 AI 系统</p>
+        <!-- Target Role Lens Bar (FDE / Java+AI / Agent / AI App) -->
+        <div class="role-lens-shell print-hide" id="role-lens-shell">
+          <div class="role-lens-bar">
+            <span class="role-lens-label mono">岗位视角</span>
+            <div class="role-lens-tabs" id="role-lens-tabs" role="group" aria-label="按目标面试岗位切换阅读侧重"></div>
+          </div>
+          <div class="role-lens-meta">
+            <p class="role-lens-note" id="role-lens-note"></p>
+            <button type="button" class="inline-copy morph-btn role-copy-btn" id="btn-copy-role-link" aria-label="复制当前岗位视角独立链接">
+              <span class="morph-layer is-idle">复制视角链接</span>
+              <span class="morph-layer is-copied" aria-hidden="true">✓ 已复制直链</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="tagline" id="profile-tagline">扎根业务现场，用状态机、数据工程与评测闭环交付可控成本的生产级 AI 系统</p>
 
         <div class="bio" id="profile-bio">
-          <p>后端与 AI 系统工程师。早期扎根 Java、Spring Boot、关系型数据库与分布式调度研发；现于精锐技术团队端到端负责企业多模型 AI 中台、多阶段证据链 Agent 生产管线、商业情报雷达与全域舆情风控平台的设计交付与 7×24 生产稳定性保障。</p>
-          <p>推崇「把确定性交给状态机与编译器，把语义推理有界地交给模型」——在生产环境中落地双向证据台账防幻觉、流式输出停滞双层看门狗、Data-Only 人工复核回灌评测闭环，以及部署前 SHA-256 逐行预检与异源模型只读沙箱复审门禁。</p>
+          <p>后端与 AI 应用工程师（约 1.5 年企业项目研发与生产交付经验）。早期从 Java、Spring Boot、达梦 DM8 / MySQL 与分布式定时调度起步；现于 2 人技术团队直接对接商务、编辑、运营、财务四条业务线，独立负责竞品商机雷达、评论风控平台、企业多模型 AI 工作台与统一 SSO 套件的全栈交付，并参建主导 13 阶段内容生产 Agent 管线的流式协同与高可用模块。</p>
+          <p>坚持「确定性逻辑归状态机与静态校验，开放语义推理有界交给模型」：在单台 4C/7G 云主机协同本地办公工作站的成本约束下稳定运维 8 套核心业务系统（共 34 个常驻服务进程），落地断言—信源双层校验、人工复核样本回归评测与千万级 Token 美元级成本控制。</p>
         </div>
 
         <div class="hero-actions" aria-label="快捷操作与联系方式">
@@ -160,7 +175,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             </svg>
-            <span>阅读架构手记</span>
+            <span>阅读排障手记</span>
           </a>
           <button type="button" class="action-pill" id="btn-hero-print">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,15 +184,16 @@
               <line x1="12" y1="18" x2="12" y2="12" />
               <polyline points="9 15 12 18 15 15" />
             </svg>
-            <span>导出简历 PDF</span>
+            <span>导出 2 页简历 PDF</span>
           </button>
         </div>
 
-        <div class="telemetry-grid" id="telemetry-grid" aria-label="核心生产工程指标">
+        <div class="telemetry-grid" id="telemetry-grid" aria-label="核心业务与生产工程成果">
           <noscript>
-            <p class="noscript-note">34+ 常驻生产服务 · 36 个企业智能体 · 1,165 条管线单测 · 40.7k+ 舆情流批治理 · 5.7 万行 TypeScript 同构联机桌游引擎 · 1,160+ 开源项目自动化测试。</p>
+            <p class="noscript-note">644 条增量商机挖掘（1,252 次业务复核） · 40,749 条评论风险分级（1,270 万 Token ≈ $2.5） · 9.62s → 8ms 看板热快照提速 · 36 个企业角色化 AI 工作流常驻运行。</p>
           </noscript>
         </div>
+        <p class="telemetry-footnote" id="telemetry-footnote"></p>
       </section>
 
       <!-- 01. Career Experience & Trajectory -->
@@ -185,13 +201,13 @@
         <div class="section-head">
           <div>
             <h2 id="heading-experience">工程履历与演进脉络</h2>
-            <p class="section-sub">从企业级 Java 后端与数据查询优化，迈向高密度多 Agent 生产系统全栈交付</p>
+            <p class="section-sub">从企业级 Java 后端与数据调优，走向业务现场驻场洞察与多 Agent 生产系统交付</p>
           </div>
           <span class="section-index" aria-hidden="true">01</span>
         </div>
         <div class="timeline" id="experience-list">
           <noscript>
-            <p class="noscript-note">2026.04–至今 AI 应用与智能体平台工程师（北京）；2025.09–2026.02 Java 后端开发工程师；2025.03–2025.07 Java 后端研发实习生；河北科技学院 计算机科学与技术统招本科。</p>
+            <p class="noscript-note">2026.04–至今 AI 应用与智能体工程师（北京）；2025.09–2026.02 Java 后端开发工程师（驻场项目交付）；2025.03–2025.07 Java 后端研发实习生；河北科技学院 计算机科学与技术统招本科。</p>
           </noscript>
         </div>
       </section>
@@ -201,18 +217,18 @@
         <div class="section-head">
           <div>
             <h2 id="heading-stack">架构准则与技术栈矩阵</h2>
-            <p class="section-sub">以确定性状态机、可观测遥测与自动化回归测试兜底复杂系统边界</p>
+            <p class="section-sub">仅收录具备真实项目落地的核心技术栈，以有界状态机与自动化评测兜底线上边界</p>
           </div>
           <span class="section-index" aria-hidden="true">02</span>
         </div>
 
-        <h3 class="sub-heading">核心工程准则</h3>
-        <div class="principles-grid" id="principles-grid"></div>
+        <h3 class="sub-heading print-hide">核心工程准则</h3>
+        <div class="principles-grid print-hide" id="principles-grid"></div>
 
-        <div class="sub-heading-row sub-heading-spaced">
+        <div class="sub-heading-row sub-heading-spaced stack-heading-row">
           <div class="sub-heading-left">
-            <h3 class="sub-heading">五维技术栈版图</h3>
-            <span class="stack-legend"><span class="legend-dot" aria-hidden="true"></span>高亮项为高频生产主力栈</span>
+            <h3 class="sub-heading">五维生产技术栈</h3>
+            <span class="stack-legend print-hide"><span class="legend-dot" aria-hidden="true"></span>高亮项为高频生产主力栈</span>
           </div>
           <div class="stack-filter-tabs print-hide" id="stack-filters" role="group" aria-label="按技术栈频度筛选">
             <span class="stack-filter-pill" id="stack-filter-pill" aria-hidden="true"></span>
@@ -222,7 +238,7 @@
         </div>
         <div class="stack-list" id="stack-list">
           <noscript>
-            <p class="noscript-note">Java、Spring Boot、MyBatis-Plus、MySQL、Redis、达梦 DM8、Python (FastAPI)、Node.js、TypeScript/React 19、Kotlin/Compose TV、LangGraph、pgvector/Qdrant/ES、Docker、Nginx SSO。</p>
+            <p class="noscript-note">Java、Spring Boot、MyBatis-Plus、MySQL (Outbox)、Redis、达梦 DM8、Python (FastAPI)、Node.js、TypeScript 5 / React 19、Kotlin / Compose TV、LangGraph、pgvector / Qdrant / ES、Docker、Nginx SSO。</p>
           </noscript>
         </div>
       </section>
@@ -232,7 +248,7 @@
         <div class="section-head">
           <div>
             <h2 id="heading-projects">代表系统与架构深潜</h2>
-            <p class="section-sub">覆盖多阶段 Agent 流水线、同构实时状态机与高并发后端工程<span class="print-hide">（点击卡片底部可展开完整拓扑与护栏）</span></p>
+            <p class="section-sub">覆盖业务闭环 AI 应用、多阶段 Agent 状态机与企业级 Java 后端<span class="print-hide">（点击卡片底部展开拓扑与护栏，或直读关联排障手记）</span><span class="print-only">（按当前岗位视角精选前 4 项核心工程，全量 7 项系统拓扑请访问 yangyutopia.cv）</span></p>
           </div>
           <span class="section-index" aria-hidden="true">03</span>
         </div>
@@ -247,7 +263,7 @@
 
         <div class="project-list" id="featured-project-list">
           <noscript>
-            <p class="noscript-note">开启 JavaScript 查看 6 大核心系统完整架构拆解，或访问 <a href="https://github.com/yangyu2004">github.com/yangyu2004</a>。</p>
+            <p class="noscript-note">开启 JavaScript 查看 7 大核心系统完整架构拆解，或访问 <a href="https://github.com/yangyu2004">github.com/yangyu2004</a>。</p>
           </noscript>
         </div>
       </section>
@@ -257,24 +273,24 @@
         <div class="section-head">
           <div>
             <h2 id="heading-opensource">原创开源与跨端工程实验室</h2>
-            <p class="section-sub">全部开源仓库均为本人从零构建的原创工程，配有完备自动化测试与零侵入安全边界</p>
+            <p class="section-sub">全部开源仓库均为从零构建的原创工程，配有完备回归测试与非侵入安全边界</p>
           </div>
           <span class="section-index" aria-hidden="true">04</span>
         </div>
 
-        <h3 class="sub-heading">GitHub 原创开源仓库<span class="print-hide">（点击直达源码）</span></h3>
+        <h3 class="sub-heading">GitHub 原创开源代表作<span class="print-hide">（点击直达源码仓库）</span></h3>
         <div class="oss-grid" id="oss-project-grid"></div>
 
-        <h3 class="sub-heading sub-heading-spaced">企业自动化、音画引擎与跨端工具实验</h3>
-        <div class="creative-grid" id="creative-grid"></div>
+        <h3 class="sub-heading sub-heading-spaced print-hide">企业自动化、音画管线与跨端工具实验</h3>
+        <div class="creative-grid print-hide" id="creative-grid"></div>
       </section>
 
       <!-- 05. Engineering Deep-Dives & Postmortems -->
-      <section class="section" id="docs" aria-labelledby="heading-docs">
+      <section class="section print-hide" id="docs" aria-labelledby="heading-docs">
         <div class="section-head">
           <div>
             <h2 id="heading-docs">实战排障与技术深度手记</h2>
-            <p class="section-sub">源自线上真实深水区攻坚的架构复盘，站内秒开直读并支持独立链接分享</p>
+            <p class="section-sub">源自线上真实故障与架构取舍的一手复盘，站内秒开直读并支持独立链接分享</p>
           </div>
           <span class="section-index" aria-hidden="true">05</span>
         </div>
@@ -282,11 +298,11 @@
       </section>
 
       <!-- 06. Contact -->
-      <section class="section" id="contact" aria-labelledby="heading-contact">
+      <section class="section print-hide" id="contact" aria-labelledby="heading-contact">
         <div class="section-head">
           <div>
-            <h2 id="heading-contact">联系方式与协作</h2>
-            <p class="section-sub">欢迎就后端/AI 工程岗位机会、开源项目交流或技术方案探讨随时联系</p>
+            <h2 id="heading-contact">联系方式与岗位意向</h2>
+            <p class="section-sub">欢迎就 FDE、Java + AI 后端、Agent 系统研发与 AI 应用开发岗位机会随时联系</p>
           </div>
           <span class="section-index" aria-hidden="true">06</span>
         </div>
@@ -306,8 +322,8 @@
             <a class="contact-link mono" id="contact-github" href="https://github.com/yangyu2004" target="_blank" rel="noopener noreferrer">github.com/yangyu2004 ↗</a>
           </div>
           <div class="contact-row">
-            <span class="contact-label">Focus</span>
-            <span class="contact-plain" id="contact-focus">AI 应用 / Agent 工程师 · Java / 全栈后端工程师 · AI 平台与研发效能工程</span>
+            <span class="contact-label">Target Roles</span>
+            <span class="contact-plain" id="contact-focus">FDE（前线部署工程师） · Java + AI 后端工程师 · AI Agent 系统工程师 · AI 应用全栈工程师</span>
           </div>
           <div class="contact-row">
             <span class="contact-label">Location</span>
@@ -319,7 +335,8 @@
 
     <footer class="footer">
       <span id="footer-copy">© 2026 羊羽 · yangyutopia.cv</span>
-      <span class="footer-hint">按 <kbd>⌘K</kbd> 检索全站 · 按 <kbd>⌘P</kbd> / <kbd>Ctrl+P</kbd> 一键导出完整排版简历 PDF</span>
+      <span class="footer-hint print-hide">按 <kbd>⌘K</kbd> 检索全站或切换岗位视角 · 按 <kbd>⌘P</kbd> / <kbd>Ctrl+P</kbd> 导出适配当前视角的 2 页精简简历 PDF</span>
+      <span class="print-only mono" id="print-footer-note">在线交互版（含完整架构拓扑图与 4 篇深度排障实录）：https://yangyutopia.cv</span>
     </footer>
   </div>
 
@@ -366,7 +383,7 @@
           aria-autocomplete="list"
           aria-controls="cmd-list"
           aria-expanded="false"
-          placeholder="搜索系统架构、技术栈、开源仓库、排障手记或快捷命令..."
+          placeholder="搜索岗位视角 (FDE / Java / Agent)、系统架构、技术栈或排障手记..."
           aria-label="搜索全站内容或快捷命令"
           autocomplete="off"
           spellcheck="false"
