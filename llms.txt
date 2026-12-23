@@ -39,6 +39,12 @@
 - [myDV — 原生 Android TV 大屏防死锁流媒体客户端](https://github.com/yangyu2004/myDV): Kotlin 2.1 · Jetpack Compose TV · Media3 (MIT · ~3.8MB APK) — 面向智能电视与 1~2GB 低配投影仪重构的纯只读无广告大屏播放器：采用 :core + :app 双模块洁净架构，自定义 SafeVideoRenderersFactory 探测芯片硬解边界拦截越界异形分辨率（如 1922×1080）并配合 8 秒首帧看门狗平滑降级，根治底层 OMX 硬解死锁黑屏；支持按物理内存自动分级缓存与 Ktor 局域网临时扫码加密配对。
 - [Context Vault 2.0 — 终端优先的 AI 对话全文档案库与桌面端会话无损重建工具](https://github.com/yangyu2004/context-vault): Node.js 22+ (node:sqlite) · Vue 3.5 · Vitest (Node SQLite · MIT) — 解决 AI 桌面客户端历史对话「跨机迁移即隐身、导出归档难续写」的数据孤岛痛点：基于 Node 22.5+ 原生 node:sqlite 构建本地全文检索库与 Vue 3 可视化向导，对齐底层会话日志与客户端状态索引实现无损恢复；严守全 ID 精确匹配、ZIP 路径穿越防御、敏感凭证自动剥离与写前 WAL/SHM 自动快照回滚。
 
+## Interactive Architecture Sandboxes
+
+- [多模型容灾网关：7 模块错误语义分流熔断与双池切流演练台](https://yangyutopia.cv/#demo=gateway-failover): 对应方向 1（AI 效能平台）& 方向 3（全栈 DevOps） — 实时对比「通用网关默认策略（HTTP 400 直接短路）」与「生产 7 模块错误语义分流策略」：亲手给任意通道注入 503 / 429 / 400 token_expired 毒丸或真实客户端超长参数错误，观察粘性会话解绑、毒丸通道熔断摘除与跨池毫秒级无感切流。
+- [13 阶段编审台：双层事实锚点核验与 W3C 划词批注防漂移沙盒](https://yangyutopia.cv/#demo=editorial-anchor): 对应方向 1（AI 效能平台）& 方向 2（内部工具全栈）& Agent 研发 — 基于一阶段结构化事实底账执行「0.2s 静态孤儿引用拦截 + 独立语义曲解核验」；支持在初稿任意选区划词添加审校批注，实时对比模型局部扩写（+46 字偏移）或整段删改后「传统字符偏移错位」与「W3C 四元组上下文精准重锚定 / 待确认清单降级」的差异。
+- [商机雷达：业务复核 PII 正则脱敏与防间接提示词注入 JSON 信封沙盒](https://yangyutopia.cv/#demo=radar-envelope): 对应方向 1（AI 效能平台）& 方向 2（内部工具全栈） — 模拟商务人员在看板提交漏判/误判复核备注（支持现场输入任意红队 Prompt 注入指令、伪造系统闭合标签、手机号/邮箱 PII 或超长文本压测），实时透视 PII 清洗、指令降权转义与 16KB 有界合法 JSON 隔离信封构造全过程。
+
 ## Engineering Postmortems
 
 - [零中断生产演进实录：冻结期旁路守护进程、断网 7/7 回放验收与两批纵深安全加固](https://yangyutopia.cv/#doc=doc-zero-downtime-sre): 2026-12 · 6 min — 在业务团队高频依赖且主版本冻结的生产环境下，如何不改一行核心代码、不重启现网服务交付新需求？复盘独立旁路通知守护进程、断网环境 7/7 样本回放验收与生产后台 187 包+内核零中断加固。

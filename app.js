@@ -888,8 +888,9 @@
 
       var hasTags = Array.isArray(proj.tags) && proj.tags.length > 0;
       var relatedDoc = proj.relatedDocId ? findDocById(proj.relatedDocId) : null;
+      var relatedDemo = proj.relatedDemoId ? findDemoById(proj.relatedDemoId) : null;
 
-      if (hasTags || relatedDoc) {
+      if (hasTags || relatedDoc || relatedDemo) {
         var metaRow = el("div", "project-meta-row");
         if (hasTags) {
           var ul = el("ul", "project-tags");
@@ -900,17 +901,35 @@
           metaRow.appendChild(ul);
         }
 
-        if (relatedDoc) {
-          var docBtn = el(
-            "button",
-            "project-doc-btn print-hide",
-            proj.relatedDocLabel || "阅读关联排障手记 →"
-          );
-          docBtn.type = "button";
-          docBtn.addEventListener("click", function () {
-            openDocModal(relatedDoc.id);
-          });
-          metaRow.appendChild(docBtn);
+        if (relatedDemo || relatedDoc) {
+          var actionsWrap = el("div", "project-actions-group print-hide");
+          if (relatedDemo) {
+            var demoBtn = el(
+              "button",
+              "project-doc-btn project-demo-btn",
+              proj.relatedDemoLabel || "交互演练沙盒 ▸"
+            );
+            demoBtn.type = "button";
+            demoBtn.addEventListener("click", function () {
+              if (typeof window.openArchitectureDemo === "function") {
+                window.openArchitectureDemo(relatedDemo.id);
+              }
+            });
+            actionsWrap.appendChild(demoBtn);
+          }
+          if (relatedDoc) {
+            var docBtn = el(
+              "button",
+              "project-doc-btn",
+              proj.relatedDocLabel || "阅读关联排障手记 →"
+            );
+            docBtn.type = "button";
+            docBtn.addEventListener("click", function () {
+              openDocModal(relatedDoc.id);
+            });
+            actionsWrap.appendChild(docBtn);
+          }
+          metaRow.appendChild(actionsWrap);
         }
 
         card.appendChild(metaRow);
@@ -1128,13 +1147,23 @@
     return null;
   }
 
+  function findDemoById(demoId) {
+    if (!demoId || !Array.isArray(data.demos)) return null;
+    for (var i = 0; i < data.demos.length; i++) {
+      if (data.demos[i] && data.demos[i].id === demoId) return data.demos[i];
+    }
+    return null;
+  }
+
   function openDocModal(docId, skipHistoryPush) {
     var doc = findDocById(docId);
     var dialog = document.getElementById("doc-dialog");
     if (!doc || !dialog || !Array.isArray(doc.sections)) return false;
 
     var cmdDialog = document.getElementById("cmd-dialog");
+    var demoDialog = document.getElementById("demo-dialog");
     if (cmdDialog && cmdDialog.open) cmdDialog.close();
+    if (demoDialog && demoDialog.open) demoDialog.close();
 
     currentDocId = doc.id;
 
@@ -1323,6 +1352,28 @@
       });
     });
 
+    (data.demos || []).forEach(function (demo) {
+      if (!demo || !demo.id) return;
+      items.push({
+        title: "交互沙盒：" + demo.title,
+        sub: demo.roleFit || demo.summary || "",
+        kind: "交互演练",
+        keywords: [
+          "demo sandbox 沙盒 演练 交互",
+          demo.id,
+          demo.shortLabel,
+          demo.title,
+          demo.summary,
+          demo.roleFit,
+        ].join(" "),
+        run: function () {
+          if (typeof window.openArchitectureDemo === "function") {
+            window.openArchitectureDemo(demo.id);
+          }
+        },
+      });
+    });
+
     (data.docs || []).forEach(function (doc) {
       if (!doc || !doc.title) return;
       items.push({
@@ -1453,7 +1504,9 @@
     if (!cmdDialog || typeof cmdDialog.showModal !== "function") return;
 
     var docDialog = document.getElementById("doc-dialog");
+    var demoDialog = document.getElementById("demo-dialog");
     if (docDialog && docDialog.open) docDialog.close();
+    if (demoDialog && demoDialog.open) demoDialog.close();
 
     hideSlidingPill(pill);
 
@@ -1676,8 +1729,10 @@
     finalizeTelemetryValues();
     var docDialog = document.getElementById("doc-dialog");
     var cmdDialog = document.getElementById("cmd-dialog");
+    var demoDialog = document.getElementById("demo-dialog");
     if (docDialog && docDialog.open) docDialog.close();
     if (cmdDialog && cmdDialog.open) cmdDialog.close();
+    if (demoDialog && demoDialog.open) demoDialog.close();
 
     if (prePrintFilterState === null) {
       prePrintFilterState = {

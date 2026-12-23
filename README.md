@@ -16,6 +16,10 @@
 | **专项：Java + AI 后端** | `https://yangyutopia.cv/?role=java-ai` | `?role=java` | 企业级 Java（达梦 DM8 / Redis / xxl-job） → 评论风控（MySQL Outbox） → 统一 SSO 与网关 → 商机雷达 |
 
 - **定向导出 2 页精简简历 PDF（`⌘P` / `Ctrl+P`）**：先切换到对应岗位标签再点击「导出 2 页简历 PDF」，打印样式表会自动提取该岗位视角下的摘要、完整工作履历、前 4 项核心代表系统、五维技术栈与 3 个原创开源仓库（附带完整 GitHub URL），精准排版为 **2 页整 A4 白底黑字简历**。
+- **在线交互架构演练沙盒（`#demo=<id>`，零后端成本、纯前端确定性状态机）**：
+  - [`https://yangyutopia.cv/#demo=gateway-failover`](https://yangyutopia.cv/#demo=gateway-failover)：多模型容灾网关 7 模块错误语义分流熔断与双池切流演练台
+  - [`https://yangyutopia.cv/#demo=editorial-anchor`](https://yangyutopia.cv/#demo=editorial-anchor)：13 阶段双层事实锚点核验与 W3C 划词批注防漂移沙盒
+  - [`https://yangyutopia.cv/#demo=radar-envelope`](https://yangyutopia.cv/#demo=radar-envelope)：商机雷达复核 PII 正则脱敏与防间接提示词注入 JSON 信封沙盒
 - **排障手记独立直链（`#doc=<id>`）**：支持直链打开 5 篇线上真实排障实录（如 `#doc=doc-zero-downtime-sre`、`#doc=doc-gateway-deepdive`、`#doc=doc-agent-pipeline`、`#doc=doc-production-reliability`）。
 
 ## 生成式引擎优化（GEO）与机器可读索引架构

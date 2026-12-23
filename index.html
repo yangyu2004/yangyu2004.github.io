@@ -578,11 +578,17 @@
               <span>已复制</span>
             </span>
           </button>
+          <button type="button" class="action-pill" id="btn-hero-demo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>交互沙盒 (3)</span>
+          </button>
           <a class="action-pill" href="#docs">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             </svg>
-            <span>阅读排障手记</span>
+            <span>排障手记</span>
           </a>
           <button type="button" class="action-pill" id="btn-hero-print">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -591,7 +597,7 @@
               <line x1="12" y1="18" x2="12" y2="12" />
               <polyline points="9 15 12 18 15 15" />
             </svg>
-            <span>导出 2 页简历 PDF</span>
+            <span>导出 2 页 PDF</span>
           </button>
         </div>
 
@@ -822,7 +828,7 @@
             </div>
             <p class="project-summary">支撑商务、编辑、运营、财务 4 个部门日常生产的统一 AI 与数字化底座：从零构建多业务池双向隔离的多供应商 LLM 容灾网关（7 模块原生熔断 + 30s 实时配额看板）与 180+ 资产 FinOps 总库；深度二开企业 AI 工作台落地 36 个角色化工作流，并交付跨子站 30 天滑动续期 SSO、移动端招聘库、会议室按月自动分表引擎与零落盘算薪套件。</p>
             <div class="project-metrics"><span class="metric-chip">高峰 98%+ 可用 / 95.4% 缓存命中</span><span class="metric-chip">7 模块网关熔断 · 180+ 资产 FinOps</span><span class="metric-chip">51 诉求 → 36 个角色化 AI 工作流</span><span class="metric-chip">招聘库 13 部门同步 &amp; 自动月度分表</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">多供应商 LLM 网关 ·</li><li class="project-tag">Node.js (ESM 补丁) / Python ·</li><li class="project-tag">OpenWebUI / LibreChat 二开 ·</li><li class="project-tag">Nginx auth_request SSO ·</li><li class="project-tag">多维表自动化引擎 ·</li><li class="project-tag">FinOps 成本治理</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-gateway-deepdive">实战手记：Nginx 吞 Cookie 与网关 400 熔断 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">多供应商 LLM 网关 ·</li><li class="project-tag">Node.js (ESM 补丁) / Python ·</li><li class="project-tag">OpenWebUI / LibreChat 二开 ·</li><li class="project-tag">Nginx auth_request SSO ·</li><li class="project-tag">多维表自动化引擎 ·</li><li class="project-tag">FinOps 成本治理</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn project-demo-btn" href="#demo=gateway-failover">交互演练：网关 400 熔断切流 ▸</a><a class="project-doc-btn" href="#doc=doc-gateway-deepdive">实战手记：Nginx 吞 Cookie 与网关 400 熔断 →</a></div></div>
             <details class="project-details print-hide" open>
               <summary class="project-details-summary"><span>展开架构细节：双池隔离与 7 模块熔断、180+ 资产 FinOps、跨子站 SSO 及内部工具矩阵</span></summary>
               <div class="project-details-body">
@@ -841,7 +847,7 @@
             </div>
             <p class="project-summary">解决深度商业内容生产中单体巨型 Prompt 易编造信源、局部改稿崩坏全文及现网高频迭代易中断业务的痛点：基于自研 Python 有界状态机拆解为「前 6 步事实调查反证 + 后 7 步结构化编排」，配套 NDJSON/SSE 三通道流式工作台、动图保帧强校验、冻结期无侵入旁路通知守护与 1,500+ 回归测试门禁。</p>
             <div class="project-metrics"><span class="metric-chip">13 阶段有界状态机 + 双层事实核验</span><span class="metric-chip">0 改动旁路守护 &amp; 31 接口双源降级</span><span class="metric-chip">1,500+ 回归单测 &amp; 多轮异源复审</span><span class="metric-chip">近 5 周 50+ PR 交付 · 断网 7/7 验收</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python 状态机 ·</li><li class="project-tag">Node.js / React 工作台 ·</li><li class="project-tag">SSE 流式协议 ·</li><li class="project-tag">ProseMirror 批注锚定 ·</li><li class="project-tag">无侵入旁路守护 ·</li><li class="project-tag">Pytest (1,500+ 用例)</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-agent-pipeline">实战手记：13 阶段状态机与批注防漂移 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python 状态机 ·</li><li class="project-tag">Node.js / React 工作台 ·</li><li class="project-tag">SSE 流式协议 ·</li><li class="project-tag">ProseMirror 批注锚定 ·</li><li class="project-tag">无侵入旁路守护 ·</li><li class="project-tag">Pytest (1,500+ 用例)</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn project-demo-btn" href="#demo=editorial-anchor">交互演练：双层核验与批注防漂移 ▸</a><a class="project-doc-btn" href="#doc=doc-agent-pipeline">实战手记：13 阶段状态机与批注防漂移 →</a></div></div>
             <details class="project-details print-hide">
               <summary class="project-details-summary"><span>展开架构细节：双层防幻觉、无侵入旁路通知、媒体防损校验与断网 7/7 回放门禁</span></summary>
               <div class="project-details-body">
@@ -858,7 +864,7 @@
             </div>
             <p class="project-summary">替代 5 名商务每日手工刷号抄表：常态化监测 55 个核心竞品号与 288 个行业扩展源（支持多格式公众号标识模糊检索与短视频口播语音转写），自动识别软植商单并与己方历史投放库对账生成增量商机池，内嵌业务复核驱动的 Prompt 版本化回归闭环。</p>
             <div class="project-metrics"><span class="metric-chip">5,363 采集 → 4,835 有效正文</span><span class="metric-chip">872 篇商单 → 644 条增量商机</span><span class="metric-chip">1,252 次商务人工复核</span><span class="metric-chip">Prompt v2 → v10 在线演进</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python (FastAPI) ·</li><li class="project-tag">SQLite (WAL) ·</li><li class="project-tag">多标识模糊检索 ·</li><li class="project-tag">防注入样本回流 ·</li><li class="project-tag">systemd</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-production-reliability">实战手记：复核样本隔离与成本账本 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python (FastAPI) ·</li><li class="project-tag">SQLite (WAL) ·</li><li class="project-tag">多标识模糊检索 ·</li><li class="project-tag">防注入样本回流 ·</li><li class="project-tag">systemd</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn project-demo-btn" href="#demo=radar-envelope">交互演练：PII 脱敏与防注入信封 ▸</a><a class="project-doc-btn" href="#doc=doc-production-reliability">实战手记：复核样本隔离与成本账本 →</a></div></div>
             <details class="project-details print-hide">
               <summary class="project-details-summary"><span>展开架构细节：四级商机转化漏斗、纯数据 JSON 防注入回流与双库隔离</span></summary>
               <div class="project-details-body">
@@ -875,7 +881,7 @@
             </div>
             <p class="project-summary">面向高密度混合生产环境（单台 4C/7G 云主机协同多台本地 Mac/Ubuntu 虚拟化算力节点，承载 34+ 常驻服务、12 个容器与双机 AI 生产管线）的全栈 SRE 治理工程：完成两批零业务中断安全加固与 Linux 内核升级、节点入侵取证、异地混合组网优化、宿主机断电自愈及自动化全量备份恢复演练。</p>
             <div class="project-metrics"><span class="metric-chip">34+ 服务 / 12 容器 / 13 HTTPS 全绿</span><span class="metric-chip">187 软件包 + 7 内核包低峰平滑升级</span><span class="metric-chip">32.5 天日志审计 &amp; 入侵取证闭环</span><span class="metric-chip">每日 03:50 全量备份 + 断电 9/9 自启</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Ubuntu Linux (Kernel 6.8) ·</li><li class="project-tag">macOS 算力节点 ·</li><li class="project-tag">Nginx / UFW / fail2ban ·</li><li class="project-tag">OpenSSH 审计 ·</li><li class="project-tag">Tailscale / frp 连接池 ·</li><li class="project-tag">MySQL / SQLite 灾备</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-zero-downtime-sre">实战手记：零中断加固、旁路演进与灾备演练 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Ubuntu Linux (Kernel 6.8) ·</li><li class="project-tag">macOS 算力节点 ·</li><li class="project-tag">Nginx / UFW / fail2ban ·</li><li class="project-tag">OpenSSH 审计 ·</li><li class="project-tag">Tailscale / frp 连接池 ·</li><li class="project-tag">MySQL / SQLite 灾备</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn project-demo-btn" href="#demo=gateway-failover">交互演练：双池容灾与探活 ▸</a><a class="project-doc-btn" href="#doc=doc-zero-downtime-sre">实战手记：零中断加固、旁路演进与灾备演练 →</a></div></div>
             <details class="project-details print-hide">
               <summary class="project-details-summary"><span>展开架构细节：两批零中断纵深加固、进程自 fork 与断电排障、混合组网与恢复演练</span></summary>
               <div class="project-details-body">
@@ -892,7 +898,7 @@
             </div>
             <p class="project-summary">替代运营人工巡检海内外多内容平台评论区与播放报表：对企业自有已授权创作者矩阵（覆盖公众号、视频号、抖音、小红书、B 站、快手及海外油管/X/TikTok）执行增量评论归集、六维情绪风险分级、8 人领锁标注复核及近 15 日跨平台数据看板口径治理。</p>
             <div class="project-metrics"><span class="metric-chip">40,749 条评论流批分级</span><span class="metric-chip">972 条高风险预警拦截</span><span class="metric-chip">1,270 万 Token 总支出 ≈ $2.5</span><span class="metric-chip">看板首屏 9.62s → 8ms</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python (FastAPI / Pydantic v2) ·</li><li class="project-tag">Node.js (Express) ·</li><li class="project-tag">MySQL (Outbox) ·</li><li class="project-tag">React 19 / SVG 看板 ·</li><li class="project-tag">数据口径治理</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-production-reliability">实战手记：千万 Token $2.5 成本账本 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">Python (FastAPI / Pydantic v2) ·</li><li class="project-tag">Node.js (Express) ·</li><li class="project-tag">MySQL (Outbox) ·</li><li class="project-tag">React 19 / SVG 看板 ·</li><li class="project-tag">数据口径治理</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn project-demo-btn" href="#demo=radar-envelope">交互演练：安全隔离信封沙盒 ▸</a><a class="project-doc-btn" href="#doc=doc-production-reliability">实战手记：千万 Token $2.5 成本账本 →</a></div></div>
             <details class="project-details print-hide">
               <summary class="project-details-summary"><span>展开架构细节：三段式凭证隔离、MySQL Outbox 事务告警箱、热快照与跨平台数据口径对齐</span></summary>
               <div class="project-details-body">
@@ -944,7 +950,7 @@
             </div>
             <p class="project-summary">为深入研究复杂规则确定性状态机与非完全信息防作弊同步而独立编写的全栈实验工程（个人非商业算法状态机研究，采用原创几何 UI 与实时合成音效）：前后端共享同一套纯函数 TypeScript 规则引擎，包含 11 套回合制策略规则集与大厅网关。</p>
             <div class="project-metrics"><span class="metric-chip">前后端零漂移纯函数引擎</span><span class="metric-chip">11 套规则集 / 12 个独立进程</span><span class="metric-chip">传输层座位级暗牌掩码裁剪</span><span class="metric-chip">零外部音频 WebAudio 实时合成</span></div>
-            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">TypeScript 5 ·</li><li class="project-tag">React 19 ·</li><li class="project-tag">Node.js (ws) ·</li><li class="project-tag">同构确定性状态机 ·</li><li class="project-tag">半边连通图 / 启发式搜索 ·</li><li class="project-tag">PM2 / Nginx</li></ul><a class="project-doc-btn print-hide" href="#doc=doc-isomorphic-game-engine">实战手记：同构状态机与图论计分 →</a></div>
+            <div class="project-meta-row"><ul class="project-tags"><li class="project-tag">TypeScript 5 ·</li><li class="project-tag">React 19 ·</li><li class="project-tag">Node.js (ws) ·</li><li class="project-tag">同构确定性状态机 ·</li><li class="project-tag">半边连通图 / 启发式搜索 ·</li><li class="project-tag">PM2 / Nginx</li></ul><div class="project-actions-group print-hide"><a class="project-doc-btn" href="#doc=doc-isomorphic-game-engine">实战手记：同构状态机与图论计分 →</a></div></div>
             <details class="project-details print-hide">
               <summary class="project-details-summary"><span>展开架构细节：纯函数同构验权、WebSocket 座位级脱敏与零 LLM 启发式博弈算法</span></summary>
               <div class="project-details-body">
@@ -1275,9 +1281,37 @@
     </div>
   </dialog>
 
+  <!-- Native Modal 3: Interactive Architecture Sandboxes (#demo=<id>) -->
+  <dialog id="demo-dialog" class="modal-dialog demo-dialog" closedby="any" aria-labelledby="demo-dialog-title">
+    <div class="modal-surface">
+      <header class="doc-modal-header demo-modal-header">
+        <div class="demo-tabs" id="demo-dialog-tabs" role="group" aria-label="切换交互架构演练沙盒"></div>
+        <div class="doc-modal-actions">
+          <button type="button" class="inline-copy morph-btn" id="btn-copy-demo-link" title="复制当前演练沙盒独立投递链接" aria-label="复制当前演练沙盒独立投递链接">
+            <span class="morph-layer is-idle">复制演练直链</span>
+            <span class="morph-layer is-copied" aria-hidden="true">✓ 已复制</span>
+          </button>
+          <button type="button" class="icon-btn modal-close-btn" id="btn-close-demo" aria-label="关闭交互演练窗口" title="关闭 (Esc)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div class="doc-modal-scroll demo-modal-scroll" id="demo-dialog-scroll">
+        <div class="demo-role-fit mono" id="demo-dialog-role"></div>
+        <h2 class="doc-modal-title demo-modal-title" id="demo-dialog-title"></h2>
+        <p class="doc-modal-lead demo-modal-lead" id="demo-dialog-summary"></p>
+        <div class="demo-stage" id="demo-dialog-stage"></div>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="./site-data.js"></script>
   <script src="./app.js"></script>
+  <script src="./demos.js"></script>
 </body>
 </html>

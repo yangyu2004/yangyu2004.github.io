@@ -457,6 +457,8 @@ window.SITE_DATA = {
       ],
       relatedDocId: "doc-gateway-deepdive",
       relatedDocLabel: "实战手记：Nginx 吞 Cookie 与网关 400 熔断 →",
+      relatedDemoId: "gateway-failover",
+      relatedDemoLabel: "交互演练：网关 400 熔断切流 ▸",
       detailsTitle: "展开架构细节：双池隔离与 7 模块熔断、180+ 资产 FinOps、跨子站 SSO 及内部工具矩阵",
       architectureFlow:
         "统一 SSO 鉴权边缘 (Nginx auth_request + 单值续期头映射) ─▶ ┬─ 多供应商 LLM 容灾网关 (双业务池双向隔离 / 7 模块错误分流熔断 / 60s 主动探活 / 30s 配额看板)\n                                                            ├─ 企业 AI 工作台 (6 部门路由枢纽 + 30 场景工作流 / 24h 会话粘性缓存 / 三级 RBAC)\n                                                            └─ 内部工具矩阵 (180+ 资产 FinOps 总库 / 13 部门招聘库 / 会议室月度自动分表 / 零落盘算薪)",
@@ -492,6 +494,8 @@ window.SITE_DATA = {
       ],
       relatedDocId: "doc-agent-pipeline",
       relatedDocLabel: "实战手记：13 阶段状态机与批注防漂移 →",
+      relatedDemoId: "editorial-anchor",
+      relatedDemoLabel: "交互演练：双层核验与批注防漂移 ▸",
       detailsTitle: "展开架构细节：双层防幻觉、无侵入旁路通知、媒体防损校验与断网 7/7 回放门禁",
       architectureFlow:
         "多源选题信号 (31 接口双上游自动降级) ─▶ Stage 1 六步调查 (反证先行 + 结构化事实底账) ─▶ 独立只读模型语义复核 ─▶ Stage 2 七步成稿 (0.2s 引用/行长静态检查) ─▶ ProseMirror 审稿台 (W3C 批注防漂移 / 动图保帧强校验) ─▶ 旁路终态守护精准通知",
@@ -527,6 +531,8 @@ window.SITE_DATA = {
       ],
       relatedDocId: "doc-zero-downtime-sre",
       relatedDocLabel: "实战手记：零中断加固、旁路演进与灾备演练 →",
+      relatedDemoId: "gateway-failover",
+      relatedDemoLabel: "交互演练：双池容灾与探活 ▸",
       detailsTitle: "展开架构细节：两批零中断纵深加固、进程自 fork 与断电排障、混合组网与恢复演练",
       architectureFlow:
         "公网防扫边缘 (UFW 最小白名单 + fail2ban 激进封禁 + Nginx 4 项安全头) ◀── 受限反向隧道 / Tailscale 绕过路由 + frpc 连接池 ──▶ 本地双机算力与虚拟化沙箱集群 (免密断电 9/9 自启 + 进程级内存看门狗) ─▶ 每日 03:50 全量快照 + SHA-256 校验恢复演练",
@@ -555,6 +561,8 @@ window.SITE_DATA = {
       tags: ["Python (FastAPI)", "SQLite (WAL)", "多标识模糊检索", "防注入样本回流", "systemd"],
       relatedDocId: "doc-production-reliability",
       relatedDocLabel: "实战手记：复核样本隔离与成本账本 →",
+      relatedDemoId: "radar-envelope",
+      relatedDemoLabel: "交互演练：PII 脱敏与防注入信封 ▸",
       detailsTitle: "展开架构细节：四级商机转化漏斗、纯数据 JSON 防注入回流与双库隔离",
       architectureFlow:
         "多源增量拉取 (5,363 篇 / 正文哈希去重) ─▶ 有效正文过滤 (4,835 篇) ─▶ 高召回商单抽取与同文子型号归并 (872 篇 / 446 广告主) ─▶ 己方历史投放对账 (644 条未覆盖商机) ─▶ 商务看板复核 (1,252 次) ─▶ PII 脱敏 + 纯数据 JSON 隔离封装 ─▶ Prompt v2→v10 评测发布与一键回滚",
@@ -583,6 +591,8 @@ window.SITE_DATA = {
       tags: ["Python (FastAPI / Pydantic v2)", "Node.js (Express)", "MySQL (Outbox)", "React 19 / SVG 看板", "数据口径治理"],
       relatedDocId: "doc-production-reliability",
       relatedDocLabel: "实战手记：千万 Token $2.5 成本账本 →",
+      relatedDemoId: "radar-envelope",
+      relatedDemoLabel: "交互演练：安全隔离信封沙盒 ▸",
       detailsTitle: "展开架构细节：三段式凭证隔离、MySQL Outbox 事务告警箱、热快照与跨平台数据口径对齐",
       architectureFlow:
         "本地工作站只读同步自有后台 ─▶ 云端多维表幂等缓冲 (复合哈希唯一键) ─▶ 云端异步拉取与 20 条×4 路微批分级 Worker ─▶ MySQL + Transactional Outbox 持久化告警箱 ─▶ 8ms 内存热快照看板 (30 天自动续期) & 8 人领锁标注台 (1,658 篇沉淀)",
@@ -944,6 +954,37 @@ window.SITE_DATA = {
           ],
         },
       ],
+    },
+  ],
+
+  /**
+   * 纯前端确定性架构演练沙盒（Interactive Architecture Sandboxes）
+   * 浏览器本地内存运行真实状态机与安全隔离算法，零后端 Token 暴露风险，支持 #demo=<id> 独立投递直链。
+   */
+  demos: [
+    {
+      id: "gateway-failover",
+      shortLabel: "01 · 网关熔断容灾",
+      title: "多模型容灾网关：7 模块错误语义分流熔断与双池切流演练台",
+      roleFit: "对应方向 1（AI 效能平台）& 方向 3（全栈 DevOps）",
+      summary:
+        "实时对比「通用网关默认策略（HTTP 400 直接短路）」与「生产 7 模块错误语义分流策略」：亲手给任意通道注入 503 / 429 / 400 token_expired 毒丸或真实客户端超长参数错误，观察粘性会话解绑、毒丸通道熔断摘除与跨池毫秒级无感切流。",
+    },
+    {
+      id: "editorial-anchor",
+      shortLabel: "02 · 双层核验与防漂移",
+      title: "13 阶段编审台：双层事实锚点核验与 W3C 划词批注防漂移沙盒",
+      roleFit: "对应方向 1（AI 效能平台）& 方向 2（内部工具全栈）& Agent 研发",
+      summary:
+        "基于一阶段结构化事实底账执行「0.2s 静态孤儿引用拦截 + 独立语义曲解核验」；支持在初稿任意选区划词添加审校批注，实时对比模型局部扩写（+46 字偏移）或整段删改后「传统字符偏移错位」与「W3C 四元组上下文精准重锚定 / 待确认清单降级」的差异。",
+    },
+    {
+      id: "radar-envelope",
+      shortLabel: "03 · 防注入样本回流",
+      title: "商机雷达：业务复核 PII 正则脱敏与防间接提示词注入 JSON 信封沙盒",
+      roleFit: "对应方向 1（AI 效能平台）& 方向 2（内部工具全栈）",
+      summary:
+        "模拟商务人员在看板提交漏判/误判复核备注（支持现场输入任意红队 Prompt 注入指令、伪造系统闭合标签、手机号/邮箱 PII 或超长文本压测），实时透视 PII 清洗、指令降权转义与 16KB 有界合法 JSON 隔离信封构造全过程。",
     },
   ],
 

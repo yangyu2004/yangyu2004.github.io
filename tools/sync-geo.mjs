@@ -228,6 +228,7 @@ function buildHeadMeta(data) {
 function buildStaticBlocks(data) {
   const defaultLens = (data.roleLenses || []).find((l) => l.id === "all") || data.roleLenses?.[0] || {};
   const docsById = new Map((data.docs || []).map((d) => [d.id, d]));
+  const demosById = new Map((data.demos || []).map((d) => [d.id, d]));
 
   const roleTabs = [
     `<span class="role-lens-pill" id="role-lens-pill" aria-hidden="true"></span>`,
@@ -346,9 +347,22 @@ function buildStaticBlocks(data) {
         .map((t, i) => `<li class="project-tag">${esc(t)}${i < p.tags.length - 1 ? " ·" : ""}</li>`)
         .join("");
       const relatedDoc = p.relatedDocId ? docsById.get(p.relatedDocId) : null;
-      const relatedBtnHtml = relatedDoc
-        ? `<a class="project-doc-btn print-hide" href="#doc=${esc(relatedDoc.id)}">${esc(p.relatedDocLabel || "阅读关联排障手记 →")}</a>`
-        : "";
+      const relatedDemo = p.relatedDemoId ? demosById.get(p.relatedDemoId) : null;
+      const actionsParts = [];
+      if (relatedDemo) {
+        actionsParts.push(
+          `<a class="project-doc-btn project-demo-btn" href="#demo=${esc(relatedDemo.id)}">${esc(p.relatedDemoLabel || "交互演练沙盒 ▸")}</a>`
+        );
+      }
+      if (relatedDoc) {
+        actionsParts.push(
+          `<a class="project-doc-btn" href="#doc=${esc(relatedDoc.id)}">${esc(p.relatedDocLabel || "阅读关联排障手记 →")}</a>`
+        );
+      }
+      const actionsHtml =
+        actionsParts.length > 0
+          ? `<div class="project-actions-group print-hide">${actionsParts.join("")}</div>`
+          : "";
       const hlHtml = (p.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("");
       return `<article class="project-card" id="proj-${esc(p.id)}" data-category="${esc(p.category)}" data-print-rank="${idx < 4 ? "primary" : "secondary"}">
             <div class="project-top">
@@ -357,7 +371,7 @@ function buildStaticBlocks(data) {
             </div>
             <p class="project-summary">${esc(p.summary)}</p>
             <div class="project-metrics">${metricsHtml}</div>
-            <div class="project-meta-row"><ul class="project-tags">${tagsHtml}</ul>${relatedBtnHtml}</div>
+            <div class="project-meta-row"><ul class="project-tags">${tagsHtml}</ul>${actionsHtml}</div>
             <details class="project-details print-hide"${idx === 0 ? " open" : ""}>
               <summary class="project-details-summary"><span>${esc(p.detailsTitle || "展开架构拓扑、关键突破与生产护栏")}</span></summary>
               <div class="project-details-body">
@@ -507,6 +521,13 @@ function buildLlmsTxt(data) {
       (r) => `- [${r.name} — ${r.subtitle}](${r.url}): ${r.lang} (${r.stars}) — ${r.summary}`
     ),
     "",
+    "## Interactive Architecture Sandboxes",
+    "",
+    ...(data.demos || []).map(
+      (dm) =>
+        `- [${dm.title}](${siteUrl}/#demo=${encodeURIComponent(dm.id)}): ${dm.roleFit} — ${dm.summary}`
+    ),
+    "",
     "## Engineering Postmortems",
     "",
     ...data.docs.map(
@@ -623,7 +644,17 @@ function buildLlmsFullTxt(data) {
   }
   lines.push("");
 
-  lines.push("## 8. Full-Text Engineering Postmortems (实战排障与深度手记全文)");
+  lines.push("## 8. Interactive Architecture Sandboxes (纯前端确定性架构演练沙盒)");
+  lines.push("");
+  for (const dm of data.demos || []) {
+    lines.push(`### ${dm.title}`);
+    lines.push(`- **Live URL**: ${siteUrl}/#demo=${dm.id}`);
+    lines.push(`- **Target Roles**: ${dm.roleFit}`);
+    lines.push(`- **Mechanism**: ${dm.summary}`);
+    lines.push("");
+  }
+
+  lines.push("## 9. Full-Text Engineering Postmortems (实战排障与深度手记全文)");
   lines.push("");
   for (const doc of data.docs) {
     lines.push(`### ${doc.title}`);
@@ -654,7 +685,7 @@ function buildLlmsFullTxt(data) {
     }
   }
 
-  lines.push("## 9. Frequently Asked Questions (FAQ)");
+  lines.push("## 10. Frequently Asked Questions (FAQ)");
   lines.push("");
   for (const f of data.faqs || []) {
     lines.push(`### Q: ${f.question}`);

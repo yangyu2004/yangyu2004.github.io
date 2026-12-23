@@ -238,7 +238,24 @@ React 19 客户端 + WebAudio 合成器 ◀── WebSocket (按 seatIndex 定�
 - **零运行时依赖双端编译 Canvas 2D 策略小游戏实验** (纯 TypeScript 原生引擎 · Web 与微信小游戏单源码双目标构建): dependencies 为空的纯 TypeScript + Canvas 2D + Web Audio 程序化合成音效工程，一套代码同时编译输出浏览器端与零 DOM 单文件小游戏包，涵盖基于 DAG 拓扑反向构造可解关卡的逻辑解谜与有限状态机塔防。
 - **12KB 原生大屏桌面引导 APK 与 Apple Vision 切槽 OCR** (原生 SDK 构建链直出 12KB APK · Swift Vision 垂直投影切槽识别): 绕开臃肿框架直接调用 Android SDK 原生编译链构建 12KB 零 UI 透明 HOME Intent 引导器实现低配投影仪无损桌面切换，并通过按键事件流定位固件无障碍服务丢失 ACTION_UP 的焦点缺陷；另基于 Swift Apple Vision 编写垂直投影切槽 OCR 辅助移动端 UI 自动化回归。
 
-## 8. Full-Text Engineering Postmortems (实战排障与深度手记全文)
+## 8. Interactive Architecture Sandboxes (纯前端确定性架构演练沙盒)
+
+### 多模型容灾网关：7 模块错误语义分流熔断与双池切流演练台
+- **Live URL**: https://yangyutopia.cv/#demo=gateway-failover
+- **Target Roles**: 对应方向 1（AI 效能平台）& 方向 3（全栈 DevOps）
+- **Mechanism**: 实时对比「通用网关默认策略（HTTP 400 直接短路）」与「生产 7 模块错误语义分流策略」：亲手给任意通道注入 503 / 429 / 400 token_expired 毒丸或真实客户端超长参数错误，观察粘性会话解绑、毒丸通道熔断摘除与跨池毫秒级无感切流。
+
+### 13 阶段编审台：双层事实锚点核验与 W3C 划词批注防漂移沙盒
+- **Live URL**: https://yangyutopia.cv/#demo=editorial-anchor
+- **Target Roles**: 对应方向 1（AI 效能平台）& 方向 2（内部工具全栈）& Agent 研发
+- **Mechanism**: 基于一阶段结构化事实底账执行「0.2s 静态孤儿引用拦截 + 独立语义曲解核验」；支持在初稿任意选区划词添加审校批注，实时对比模型局部扩写（+46 字偏移）或整段删改后「传统字符偏移错位」与「W3C 四元组上下文精准重锚定 / 待确认清单降级」的差异。
+
+### 商机雷达：业务复核 PII 正则脱敏与防间接提示词注入 JSON 信封沙盒
+- **Live URL**: https://yangyutopia.cv/#demo=radar-envelope
+- **Target Roles**: 对应方向 1（AI 效能平台）& 方向 2（内部工具全栈）
+- **Mechanism**: 模拟商务人员在看板提交漏判/误判复核备注（支持现场输入任意红队 Prompt 注入指令、伪造系统闭合标签、手机号/邮箱 PII 或超长文本压测），实时透视 PII 清洗、指令降权转义与 16KB 有界合法 JSON 隔离信封构造全过程。
+
+## 9. Full-Text Engineering Postmortems (实战排障与深度手记全文)
 
 ### 零中断生产演进实录：冻结期旁路守护进程、断网 7/7 回放验收与两批纵深安全加固
 - **URL**: https://yangyutopia.cv/#doc=doc-zero-downtime-sre
@@ -382,7 +399,7 @@ add_header Set-Cookie $renew_cookie;
 - 8 有向半边（Half-Edge）连通图搜索：针对被路径切分的不规则接壤区域计分问题，将每块方形版图的 4 条物理边细分为 8 个有向半边（0..7）构建内部与跨格邻接表，通过四重 BFS 连通分量搜索精确统计每个闭合区域的毗邻得分。
 - 二面体群 D4 异形块签名去重：对异形多格拼块（Polyomino）预计算 4 次旋转 × 2 次镜像共 8 种变换，平移至包围盒原点生成规范签名去重，配合滑动窗口实现毫秒级合法放置枚举。
 
-## 9. Frequently Asked Questions (FAQ)
+## 10. Frequently Asked Questions (FAQ)
 
 ### Q: 羊羽（@yangyu2004）最匹配的岗位方向有哪些？
 最核心适配三大主投方向与两类专项岗：① AI 效能工程师 / 企业 AI 平台工程师（含 FDE 前线部署，直链 https://yangyutopia.cv/?role=ai-platform）；② 内部工具全栈工程师 / 研发效能工程师（直链 https://yangyutopia.cv/?role=internal-tools）；③ 全栈 DevOps / AI 基础设施工程师（直链 https://yangyutopia.cv/?role=devops-infra）；同时也高度匹配 AI Agent 系统研发（?role=agent）与 Java + AI 后端开发（?role=java-ai）。
