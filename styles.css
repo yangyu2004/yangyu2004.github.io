@@ -2440,6 +2440,117 @@ dialog.modal-dialog::backdrop {
   font-size: 0.875rem;
 }
 
+/* GEO & Recruiter FAQ Accordion + Machine-Readable Feeds Bar */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  box-shadow: var(--surface-highlight);
+  transition: border-color var(--dur-fast) var(--ease-silky), background-color var(--dur-fast) var(--ease-silky);
+}
+
+.faq-item:hover {
+  border-color: var(--border-strong);
+}
+
+.faq-question {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.8125rem 1.0625rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question::after {
+  content: "+";
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-silky), color var(--dur-fast) var(--ease-silky);
+}
+
+.faq-item[open] .faq-question::after {
+  content: "−";
+  color: var(--accent-badge-text);
+}
+
+.faq-answer-wrap {
+  padding: 0 1.0625rem 0.875rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.faq-answer {
+  margin: 0.625rem 0 0;
+  font-size: 0.84375rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+
+.geo-feeds-bar {
+  margin-top: 0.875rem;
+  padding: 0.6875rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--bg-surface-elevated);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1rem;
+}
+
+.geo-feeds-label {
+  font-size: 0.78125rem;
+  color: var(--text-muted);
+}
+
+.geo-feeds-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.geo-feed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5625rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--bg-surface);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition:
+    color var(--dur-fast) var(--ease-silky),
+    border-color var(--dur-fast) var(--ease-silky),
+    background-color var(--dur-fast) var(--ease-silky);
+}
+
+.geo-feed-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-hover);
+}
+
 /* Forced Colors (High Contrast) shape indicators for non-color selection (WCAG 1.4.1) */
 @media (forced-colors: active) {
   .role-lens-btn[aria-pressed="true"],

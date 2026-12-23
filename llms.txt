@@ -1,0 +1,48 @@
+# 羊羽 (@yangyu2004) — AI 效能平台 / 内部工具全栈 / 全栈 DevOps 与 Agent 工程
+
+> 羊羽 (@yangyu2004) 的个人技术主页与在线工程履历 — 覆盖企业级多模型 API 网关与 FinOps 治理、内部核心业务系统全栈研发、混合算力零中断 DevOps/SRE 及有界状态机 Agent 生产交付。
+
+所在地：北京（UTC+8） | 联系邮箱：yangyutopia@gmail.com | 更新日期：2026-12-23
+
+核心履历脉络：2026.04 — 至今 AI 效能平台与全栈工程师（技术部核心研发 / 基础设施负责人） @ 商业内容与数字媒体科技团队 · 技术部（北京）；2025.09 — 2026.02 Java 后端与 AI 应用开发工程师 @ 科研院所数字化实操考核与测评平台项目（北京）；2025.03 — 2025.07 Java 后端研发实习生 @ 沿海港口大宗物流科技企业 · 无车承运 TMS 平台；2021.09 — 2025.06 计算机科学与技术 · 工学学士（全日制统招本科） @ 河北科技学院。
+
+核心生产量化指标：98%+ / 95.4% 多模型网关可用率与缓存命中（7 模块错误分流熔断 + 60s 主动探活容灾（高峰 0 次 429 阻塞）· 纳管 180+ AI 资产与 36 个部门工作流）；644 条 增量商机线索挖掘（监测 55 核心 + 288 扩展源 · 5,363 篇采集 → 4,835 篇有效正文 → 872 篇商单，驱动 1,252 次复核回流）；40,749 评论风险流批分级（拦截 972 条高危公关预警 · 20 条×4 路微批将 1,270 万 Token 压在 ≈ $2.5 · 看板热快照 9.62s → 8ms）；34+ 服务 混合集群零中断稳态托管（单台 4C/7G 云主机 + 本地工作站 · 两批零中断内核加固 · 1,500+ 回归单测门禁与断网 7/7 样本回放验收）。
+
+## Machine-Readable Feeds
+
+- [Full Technical Portfolio & Postmortems Corpus (llms-full.txt)](https://yangyutopia.cv/llms-full.txt): 包含全部岗位视角摘要、8 大生产系统架构拓扑流、5 维技术栈、5 篇排障手记完整正文与 FAQ 的单文件 Markdown 语料
+- [JSON Resume v1.0.0 Feed (resume.json)](https://yangyutopia.cv/resume.json): 标准结构化机器可读履历（basics / work / education / skills / projects / publications）
+- [Interactive Portfolio & Printable 2-Page CV](https://yangyutopia.cv/): 在线交互主页，支持切换岗位视角并按 Cmd/Ctrl+P 导出 2 页 A4 PDF 简历
+
+## Target Role Views
+
+- [AI 效能与平台](https://yangyutopia.cv/?role=ai-platform): AI Enablement & Platform Engineer / FDE · 多模型网关容灾、FinOps 治理与业务落地 — 打通企业多模型容灾网关、180+ 资产 FinOps 治理、36 个角色化工作流与评测回流闭环
+- [内部工具全栈](https://yangyutopia.cv/?role=internal-tools): Internal Tools & Developer Productivity Engineer · 全栈业务工作台与质量门禁建设 — 以 Python / Node.js / Java + React 全栈敏捷交付内部核心生产平台，用自动化测试与旁路解耦替代人肉救火
+- [全栈 DevOps](https://yangyutopia.cv/?role=devops-infra): Full-Stack DevOps & AI Infrastructure Engineer · 混合算力运维、零中断加固与高可用容灾 — 在受限成本下稳态托管 34+ 生产服务与双机 AI 集群，兼具 SRE 变更纪律与代码级根因排障能力
+- [Agent 系统](https://yangyutopia.cv/?role=agent): AI Agent Systems Engineer · 多阶段有界状态机、双层事实核验与流式人机协同 — 拆解单体黑盒 Prompt，构建有界状态机、断言—信源双重校验与流式停滞自愈的生产级 Agent
+- [Java + AI 后端](https://yangyutopia.cv/?role=java-ai): Java & AI Backend Engineer · Spring Boot 企业级底座与高可靠 AI 服务端工程 — 以 Spring Boot 事务幂等、SQL 调优与持久化队列思维，构建高可靠的企业级 AI 后端服务
+
+## Flagship Production Systems
+
+- [企业多模型容灾网关、180+ 资产 FinOps 治理与内部数字化工具矩阵](https://yangyutopia.cv/#proj-enterprise-ai-hub-suite): 核心生产 · 独立架构与交付 — 支撑商务、编辑、运营、财务 4 个部门日常生产的统一 AI 与数字化底座：从零构建多业务池双向隔离的多供应商 LLM 容灾网关（7 模块原生熔断 + 30s 实时配额看板）与 180+ 资产 FinOps 总库；深度二开企业 AI 工作台落地 36 个角色化工作流，并交付跨子站 30 天滑动续期 SSO、移动端招聘库、会议室按月自动分表引擎与零落盘算薪套件。（关键指标：高峰 98%+ 可用 / 95.4% 缓存命中 / 7 模块网关熔断 · 180+ 资产 FinOps / 51 诉求 → 36 个角色化 AI 工作流 / 招聘库 13 部门同步 & 自动月度分表）
+- [13 阶段证据链内容生产 Agent 管线、流式协同编审工作台与无损发布体系](https://yangyutopia.cv/#proj-editorial-agent-pipeline): 核心生产 · 2 人共建 / 主导流式、旁路与发布门禁 — 解决深度商业内容生产中单体巨型 Prompt 易编造信源、局部改稿崩坏全文及现网高频迭代易中断业务的痛点：基于自研 Python 有界状态机拆解为「前 6 步事实调查反证 + 后 7 步结构化编排」，配套 NDJSON/SSE 三通道流式工作台、动图保帧强校验、冻结期无侵入旁路通知守护与 1,500+ 回归测试门禁。（关键指标：13 阶段有界状态机 + 双层事实核验 / 0 改动旁路守护 & 31 接口双源降级 / 1,500+ 回归单测 & 多轮异源复审 / 近 5 周 50+ PR 交付 · 断网 7/7 验收）
+- [混合算力集群零中断纵深安全加固、入侵取证与自动化灾备体系](https://yangyutopia.cv/#proj-hybrid-infra-security-sre): 基础设施与 SRE · 独立负责 — 面向高密度混合生产环境（单台 4C/7G 云主机协同多台本地 Mac/Ubuntu 虚拟化算力节点，承载 34+ 常驻服务、12 个容器与双机 AI 生产管线）的全栈 SRE 治理工程：完成两批零业务中断安全加固与 Linux 内核升级、节点入侵取证、异地混合组网优化、宿主机断电自愈及自动化全量备份恢复演练。（关键指标：34+ 服务 / 12 容器 / 13 HTTPS 全绿 / 187 软件包 + 7 内核包低峰平滑升级 / 32.5 天日志审计 & 入侵取证闭环 / 每日 03:50 全量备份 + 断电 9/9 自启）
+- [AI 竞品商单监测与人工复核回归评测雷达](https://yangyutopia.cv/#proj-business-intelligence-radar): 核心生产 · 独立交付 — 替代 5 名商务每日手工刷号抄表：常态化监测 55 个核心竞品号与 288 个行业扩展源（支持多格式公众号标识模糊检索与短视频口播语音转写），自动识别软植商单并与己方历史投放库对账生成增量商机池，内嵌业务复核驱动的 Prompt 版本化回归闭环。（关键指标：5,363 采集 → 4,835 有效正文 / 872 篇商单 → 644 条增量商机 / 1,252 次商务人工复核 / Prompt v2 → v10 在线演进）
+- [自有矩阵全域舆情风控平台、数据看板口径治理与协同标注台](https://yangyutopia.cv/#proj-omnimedia-risk-platform): 核心生产 · 独立交付 — 替代运营人工巡检海内外多内容平台评论区与播放报表：对企业自有已授权创作者矩阵（覆盖公众号、视频号、抖音、小红书、B 站、快手及海外油管/X/TikTok）执行增量评论归集、六维情绪风险分级、8 人领锁标注复核及近 15 日跨平台数据看板口径治理。（关键指标：40,749 条评论流批分级 / 972 条高风险预警拦截 / 1,270 万 Token 总支出 ≈ $2.5 / 看板首屏 9.62s → 8ms）
+- [企业级 Java 在线实操考核报表平台与港口物流 TMS 后端](https://yangyutopia.cv/#proj-java-enterprise-systems): 企业级 Java · 生产交付 — 两段企业级 Java 后端交付实践：在科研院所驻场基于 Spring Boot + 达梦 DM8 + Redis + Apache POI 交付在线实操考核与可视化 PPT 简报自动导出后端；在港口无车承运 TMS 平台基于 Spring Boot + MySQL + xxl-job 实现运力状态机、分布式幂等定时下架与车辆 GPS 电子围栏触发。（关键指标：树状查询 IO O(N) → 固定 4 次 / 接口耗时 61ms → 29ms (-52.5%) / 达梦 DM8 国产数据库适配 / POI + ECharts 自动化简报导出）
+- [基于 LangGraph 与双路混合召回的 NL2SQL 智能问数引擎](https://yangyutopia.cv/#proj-nl2sql-langgraph-engine): Python AI + 数据工程 · 架构实践 — 面向多表复杂指标口径的自然语言问数引擎：基于 LangGraph 构建 7 节点有界状态机，融合 Qdrant 语义向量与 Elasticsearch BM25 全文双路召回剪枝候选表结构，内置 SQL 静态语法/列存在性自纠错环与 SSE 阶段口径透出。（关键指标：LangGraph 7 节点有界状态机 / Qdrant 向量 + ES BM25 双路召回 / SQL 语法与 Schema 自纠错环 / 只读连接池 + 行数硬顶保护）
+- [前后端同构权威状态机实时联机实验平台 (11 套规则引擎)](https://yangyutopia.cv/#proj-web-boardgames-suite): 全栈状态机实践 · 个人非商业研究 — 为深入研究复杂规则确定性状态机与非完全信息防作弊同步而独立编写的全栈实验工程（个人非商业算法状态机研究，采用原创几何 UI 与实时合成音效）：前后端共享同一套纯函数 TypeScript 规则引擎，包含 11 套回合制策略规则集与大厅网关。（关键指标：前后端零漂移纯函数引擎 / 11 套规则集 / 12 个独立进程 / 传输层座位级暗牌掩码裁剪 / 零外部音频 WebAudio 实时合成）
+
+## Open-Source Repositories
+
+- [Antigravity Pulse — AI 编程 IDE 可观测遥测与多会话总控共享黑板插件](https://github.com/yangyu2004/antigravity-pulse): JavaScript (ESM) · Python · Node:test (v0.13.0 · MIT) — 不篡改宿主归档、不开启远程调试端口的跨平台 AI IDE 协作与研发效能插件：右侧原生共享黑板支持排期预警及「总控会话派发任务卡 + 子会话完工反向唤醒」闭环；采用基于中位数与绝对中位差（MAD）的鲁棒滤波剔除流式缓冲假峰值，精准核算缓存命中率、周期配额、会话卡死告警与非侵入界面本地化。
+- [myDV — 原生 Android TV 大屏防死锁流媒体客户端](https://github.com/yangyu2004/myDV): Kotlin 2.1 · Jetpack Compose TV · Media3 (MIT · ~3.8MB APK) — 面向智能电视与 1~2GB 低配投影仪重构的纯只读无广告大屏播放器：采用 :core + :app 双模块洁净架构，自定义 SafeVideoRenderersFactory 探测芯片硬解边界拦截越界异形分辨率（如 1922×1080）并配合 8 秒首帧看门狗平滑降级，根治底层 OMX 硬解死锁黑屏；支持按物理内存自动分级缓存与 Ktor 局域网临时扫码加密配对。
+- [Context Vault 2.0 — 终端优先的 AI 对话全文档案库与桌面端会话无损重建工具](https://github.com/yangyu2004/context-vault): Node.js 22+ (node:sqlite) · Vue 3.5 · Vitest (Node SQLite · MIT) — 解决 AI 桌面客户端历史对话「跨机迁移即隐身、导出归档难续写」的数据孤岛痛点：基于 Node 22.5+ 原生 node:sqlite 构建本地全文检索库与 Vue 3 可视化向导，对齐底层会话日志与客户端状态索引实现无损恢复；严守全 ID 精确匹配、ZIP 路径穿越防御、敏感凭证自动剥离与写前 WAL/SHM 自动快照回滚。
+
+## Engineering Postmortems
+
+- [零中断生产演进实录：冻结期旁路守护进程、断网 7/7 回放验收与两批纵深安全加固](https://yangyutopia.cv/#doc=doc-zero-downtime-sre): 2026-12 · 6 min — 在业务团队高频依赖且主版本冻结的生产环境下，如何不改一行核心代码、不重启现网服务交付新需求？复盘独立旁路通知守护进程、断网环境 7/7 样本回放验收与生产后台 187 包+内核零中断加固。
+- [生产网关排障两则：Nginx auth_request 吞续期 Cookie 与多供应商网关 HTTP 400 误判短路修复](https://yangyutopia.cv/#doc=doc-gateway-deepdive): 2026-12 · 6 min — 复盘反向代理子请求鉴权与企业多供应商大模型容灾网关的两起线上真实故障：为何 Nginx auth_request 会吞掉会话续期票并打爆全站 CSRF？为何单个上游托管通道鉴权失效会让拥有健康备份通道的网关 Failover 彻底失灵？
+- [拆解巨型 Prompt 黑盒：13 阶段证据链 Agent 状态机、双层事实核验与批注防漂移设计](https://yangyutopia.cv/#doc=doc-agent-pipeline): 2026-12 · 5 min — 复盘如何将一条黑盒等待 6 分钟、易编造死链且微调局部即崩坏全文的单体写作 Prompt，改造为阶段 Schema 传递的 13 步有界状态机、结构+语义双层事实门禁与 W3C 四元组批注防漂移工作台。
+- [2 人团队稳定托管 34+ 生产服务：流式停滞看门狗校准、防注入样本回流与千万 Token $2.5 账本](https://yangyutopia.cv/#doc=doc-production-reliability): 2026-11 · 5 min — 在单台 4C/7G 云主机协同本地工作站的资源边界内，2 人技术团队如何让服务 4 个业务部门的 AI 与数据系统 7×24 稳定运转？复盘 180s→420s 停滞看门狗遥测调优、1,252 次业务复核安全回流与千万 Token 美元级成本拆解。
+- [前后端同构状态机工程实验：纯函数验权、WebSocket 座位级脱敏与图论启发式博弈 AI](https://yangyutopia.cv/#doc=doc-isomorphic-game-engine): 2026-11 · 5 min — 个人非商业算法与状态机研究总结：如何用同一份纯函数 TypeScript 规则引擎同时驱动浏览器零延迟单机与 Node.js 权威防作弊联机，以及半边连通图与二面体群算法在网格规则判定中的实践。

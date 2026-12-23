@@ -49,7 +49,11 @@
   function isSafeUrl(url) {
     if (typeof url !== "string" || !url.trim()) return false;
     var trimmed = url.trim();
-    if (trimmed.indexOf("./") === 0 || trimmed.indexOf("/") === 0 || trimmed.indexOf("#") === 0) {
+    if (
+      trimmed.indexOf("./") === 0 ||
+      (trimmed.indexOf("/") === 0 && trimmed.indexOf("//") !== 0) ||
+      trimmed.indexOf("#") === 0
+    ) {
       return true;
     }
     try {
@@ -72,14 +76,25 @@
     return null;
   }
 
+  function normalizeRoleId(rawRole) {
+    var normalized = (rawRole || "").trim().toLowerCase();
+    if (!normalized) return "";
+    if (findRoleLensById(normalized)) return normalized;
+    var aliases = data.roleLensAliases || {};
+    if (Object.prototype.hasOwnProperty.call(aliases, normalized)) {
+      var target = aliases[normalized];
+      if (findRoleLensById(target)) return target;
+    }
+    return "";
+  }
+
   function resolveInitialRoleLens() {
     try {
       var params = new URLSearchParams(window.location.search || "");
       var allRoles = params.getAll("role");
       var rawRole = (params.get("role") || "").trim();
-      var normalized = rawRole.toLowerCase();
-      var resolved =
-        normalized && findRoleLensById(normalized) ? normalized : "all";
+      var mapped = normalizeRoleId(rawRole);
+      var resolved = mapped || "all";
 
       var needsCleanup =
         (resolved === "all" && allRoles.length > 0) ||
@@ -243,6 +258,23 @@
           ? "羊羽 · " + lens.label + " | " + m.domain
           : (m.title || "羊羽") + " | " + m.domain;
       document.title = roleTitleSuffix;
+
+      var metaDescText =
+        lens && lens.id !== "all" && activeTagline
+          ? "羊羽 (@yangyu2004) · " + lens.label + " — " + activeTagline
+          : m.description || activeTagline;
+      var metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && metaDescText) metaDesc.setAttribute("content", metaDescText);
+
+      var ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute("content", roleTitleSuffix);
+      var ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc && metaDescText) ogDesc.setAttribute("content", metaDescText);
+
+      var twTitle = document.querySelector('meta[name="twitter:title"]');
+      if (twTitle) twTitle.setAttribute("content", roleTitleSuffix);
+      var twDesc = document.querySelector('meta[name="twitter:description"]');
+      if (twDesc && metaDescText) twDesc.setAttribute("content", metaDescText);
     }
 
     var statusNode = document.getElementById("profile-status");
@@ -366,7 +398,11 @@
   }
 
   function buildRoleShareUrl(roleId) {
-    var base = window.location.origin + window.location.pathname;
+    var origin = window.location.origin;
+    var base =
+      !origin || origin === "null"
+        ? ((data.meta && data.meta.siteUrl) || "https://yangyutopia.cv") + "/"
+        : origin + window.location.pathname;
     if (!roleId || roleId === "all") return base;
     return base + "?role=" + encodeURIComponent(roleId);
   }
@@ -430,8 +466,8 @@
 
   function parseTelemetryToken(raw) {
     if (typeof raw !== "string") return null;
-    /* Skip arrow comparison metrics (e.g., "9.62s → 8ms") so latency never counts upward */
-    if (raw.indexOf("→") !== -1) return null;
+    /* Skip arrow comparison metrics ("9.62s → 8ms") and dual-metric ratios ("98%+ / 95.4%") */
+    if (raw.indexOf("→") !== -1 || raw.indexOf("/") !== -1) return null;
     var match = raw.match(/^([^\d]*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
     if (!match) return null;
     var prefix = match[1];
@@ -834,7 +870,8 @@
       if (proj.badge) {
         var isLive =
           proj.badge.indexOf("核心生产") !== -1 ||
-          proj.badge.indexOf("企业级") !== -1;
+          proj.badge.indexOf("企业级") !== -1 ||
+          proj.badge.indexOf("基础设施") !== -1;
         top.appendChild(el("span", isLive ? "project-badge live" : "project-badge", proj.badge));
       }
       card.appendChild(top);
@@ -996,6 +1033,30 @@
       }
       card.appendChild(el("p", "creative-detail", item.detail));
       container.appendChild(card);
+    });
+  }
+
+  /* 5b. GEO & Recruiter FAQ Section */
+  function renderFaqs() {
+    var container = document.getElementById("faq-list");
+    var list = Array.isArray(data.faqs) ? data.faqs : [];
+    if (!container || list.length === 0) return;
+    container.textContent = "";
+
+    list.forEach(function (item, idx) {
+      if (!item || !item.question || !item.answer) return;
+      var details = el("details", "faq-item");
+      if (idx === 0) details.open = true;
+
+      var summary = el("summary", "faq-question");
+      summary.appendChild(el("span", "faq-q-text", item.question));
+      details.appendChild(summary);
+
+      var body = el("div", "faq-answer-wrap");
+      body.appendChild(el("p", "faq-answer", item.answer));
+      details.appendChild(body);
+
+      container.appendChild(details);
     });
   }
 
@@ -1208,7 +1269,7 @@
       },
       {
         title: "展开全部代表系统架构细节",
-        sub: "一次性展开 7 大代表系统的拓扑图与工程护栏",
+        sub: "一次性展开 8 大代表系统的拓扑图与工程护栏",
         kind: "快捷操作",
         keywords: "expand architecture 展开 架构 拓扑",
         run: function () {
@@ -1216,6 +1277,24 @@
           applyProjectFilter(false);
           setAllProjectsExpanded(true);
           scrollToTarget("projects");
+        },
+      },
+      {
+        title: "查看 AI 搜索引擎索引 (llms.txt)",
+        sub: "打开标准 GEO / LLM 机器可读履历摘要 (/llms.txt)",
+        kind: "机器索引",
+        keywords: "geo llm llms.txt ai search 机器可读 索引",
+        run: function () {
+          window.open("./llms.txt", "_blank", "noopener,noreferrer");
+        },
+      },
+      {
+        title: "查看完整技术语料 (llms-full.txt)",
+        sub: "打开含全量架构与 5 篇排障手记全文的 Markdown 语料 (/llms-full.txt)",
+        kind: "机器索引",
+        keywords: "geo llm llms-full.txt corpus 完整语料 手记全文",
+        run: function () {
+          window.open("./llms-full.txt", "_blank", "noopener,noreferrer");
         },
       },
       {
@@ -1310,7 +1389,8 @@
       { id: "projects", name: "跳转至：03 代表系统与架构深潜" },
       { id: "opensource", name: "跳转至：04 原创开源与跨端工程实验室" },
       { id: "docs", name: "跳转至：05 实战排障与技术深度手记" },
-      { id: "contact", name: "跳转至：06 联系方式与岗位意向" },
+      { id: "faq", name: "跳转至：06 岗位适配问答与 AI 检索索引" },
+      { id: "contact", name: "跳转至：07 联系方式与岗位意向" },
     ].forEach(function (sec) {
       items.push({
         title: sec.name,
@@ -1680,7 +1760,7 @@
     var progressEl = document.getElementById("scroll-progress");
     var navWrap = document.getElementById("nav-links");
     var navLinks = document.querySelectorAll(".nav-link[data-section]");
-    var sectionIds = ["experience", "stack", "projects", "opensource", "docs", "contact"];
+    var sectionIds = ["experience", "stack", "projects", "opensource", "docs", "faq", "contact"];
     var ticking = false;
     var initialized = false;
 
@@ -1904,10 +1984,14 @@
     if (btnCopyDocLink) {
       btnCopyDocLink.addEventListener("click", function () {
         if (!currentDocId) return;
+        var origin = window.location.origin;
+        var base =
+          !origin || origin === "null"
+            ? ((data.meta && data.meta.siteUrl) || "https://yangyutopia.cv") + "/"
+            : origin + window.location.pathname;
         var shareUrl =
-          window.location.origin +
-          window.location.pathname +
-          window.location.search +
+          base +
+          (window.location.search || "") +
           "#doc=" +
           encodeURIComponent(currentDocId);
         copyText(shareUrl, "已复制文章直链", btnCopyDocLink);
@@ -1997,6 +2081,7 @@
   renderOpenSourceProjects();
   renderCreativeSystems();
   renderDocs();
+  renderFaqs();
   buildCommandIndex();
   initControls();
   initScrollTelemetryAndNavPill();
