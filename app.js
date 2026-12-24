@@ -21,8 +21,13 @@
   var telemetryRafId = 0;
   var themeSwitchRaf1 = 0;
   var themeSwitchRaf2 = 0;
+  var themeVtSeq = 0;
   var pillReadySeq = 0;
   var copyMorphTimers = typeof WeakMap === "function" ? new WeakMap() : null;
+  var supportsDisplayTransitionCache;
+  var detailsAnimMap = typeof WeakMap === "function" ? new WeakMap() : null;
+  var dialogCloseSeqMap = typeof WeakMap === "function" ? new WeakMap() : null;
+  var dialogCloseSeqCounter = 0;
 
   var reducedMotionQuery =
     typeof window.matchMedia === "function"
@@ -239,6 +244,308 @@
       node.removeEventListener("animationend", cleanup);
     };
     node.addEventListener("animationend", cleanup);
+  }
+
+  /* Cross-browser top-layer exit detection (handles Firefox 129+ bug 1882408 & Safari missing overlay) */
+  function canTransitionDisplay() {
+    if (supportsDisplayTransitionCache !== undefined) return supportsDisplayTransitionCache;
+    if (
+      !(window.CSS && typeof window.CSS.supports === "function" && window.CSS.supports("transition-behavior", "allow-discrete")) ||
+      !document.body
+    ) {
+      supportsDisplayTransitionCache = false;
+      return false;
+    }
+    var probe = document.createElement("div");
+    probe.style.cssText =
+      "position:fixed;top:-9999px;pointer-events:none;transition:display 1s allow-discrete !important;display:block;";
+    document.body.appendChild(probe);
+    void window.getComputedStyle(probe).display;
+    probe.style.display = "none";
+    supportsDisplayTransitionCache = window.getComputedStyle(probe).display === "block";
+    probe.remove();
+    return supportsDisplayTransitionCache;
+  }
+
+  function supportsTopLayerExit() {
+    return Boolean(
+      window.CSS &&
+        typeof window.CSS.supports === "function" &&
+        window.CSS.supports("overlay", "auto") &&
+        canTransitionDisplay()
+    );
+  }
+
+  function invalidateDialogClose(dialog) {
+    if (!dialog) return 0;
+    var nextSeq = ++dialogCloseSeqCounter;
+    if (dialogCloseSeqMap) dialogCloseSeqMap.set(dialog, nextSeq);
+    dialog.removeAttribute("data-closing");
+    return nextSeq;
+  }
+
+  function closeAnimatedDialog(dialog, immediate) {
+    if (!dialog || !dialog.open) return;
+    if (immediate || prefersReducedMotion() || isPrintMode() || supportsTopLayerExit()) {
+      invalidateDialogClose(dialog);
+      dialog.close();
+      return;
+    }
+    if (dialog.getAttribute("data-closing") === "true") return;
+    var mySeq = ++dialogCloseSeqCounter;
+    if (dialogCloseSeqMap) dialogCloseSeqMap.set(dialog, mySeq);
+    dialog.setAttribute("data-closing", "true");
+
+    var isCurrent = function () {
+      if (dialog.getAttribute("data-closing") !== "true") return false;
+      return !dialogCloseSeqMap || dialogCloseSeqMap.get(dialog) === mySeq;
+    };
+
+    var finalize = function () {
+      if (!isCurrent()) return;
+      dialog.removeAttribute("data-closing");
+      if (dialog.open) dialog.close();
+    };
+
+    var waitAnimations = function (anims) {
+      if (!anims || anims.length === 0) {
+        finalize();
+        return;
+      }
+      var settled = false;
+      var doneOnce = function () {
+        if (settled) return;
+        settled = true;
+        finalize();
+      };
+      var timer = setTimeout(doneOnce, 320);
+      Promise.all(
+        anims.map(function (a) {
+          return a.finished.catch(function () {});
+        })
+      ).then(function () {
+        clearTimeout(timer);
+        doneOnce();
+      });
+    };
+
+    var animations = typeof dialog.getAnimations === "function" ? dialog.getAnimations({ subtree: false }) : [];
+    if (!animations || animations.length === 0) {
+      window.requestAnimationFrame(function () {
+        if (!isCurrent()) return;
+        var nextAnims = typeof dialog.getAnimations === "function" ? dialog.getAnimations({ subtree: false }) : [];
+        waitAnimations(nextAnims);
+      });
+      return;
+    }
+
+    waitAnimations(animations);
+  }
+
+  function attachDialogCancelExit(dialog) {
+    if (!dialog) return;
+    dialog.addEventListener("cancel", function (event) {
+      if (prefersReducedMotion() || isPrintMode() || supportsTopLayerExit()) return;
+      event.preventDefault();
+      closeAnimatedDialog(dialog, false);
+    });
+  }
+
+  /* Animate UI Ripple Button delegate (strictly scoped to designated interactive buttons) */
+  var RIPPLE_BUTTON_SELECTOR =
+    ".action-pill, .project-demo-btn, .project-doc-btn, .inline-copy, .demo-btn";
+
+  function initButtonRipples() {
+    document.addEventListener(
+      "pointerdown",
+      function (event) {
+        if (prefersReducedMotion() || isPrintMode()) return;
+        if (typeof event.button === "number" && event.button !== 0) return;
+        var target = event.target && event.target.closest ? event.target.closest(RIPPLE_BUTTON_SELECTOR) : null;
+        if (!target || target.disabled) return;
+
+        var rect = target.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        var existing = target.querySelectorAll(":scope > .ui-ripple");
+        if (existing.length >= 2 && existing[0]) {
+          existing[0].remove();
+        }
+
+        var localX = typeof event.clientX === "number" ? event.clientX - rect.left : rect.width / 2;
+        var localY = typeof event.clientY === "number" ? event.clientY - rect.top : rect.height / 2;
+        var dx = Math.max(localX, rect.width - localX);
+        var dy = Math.max(localY, rect.height - localY);
+        var diameter = Math.ceil(Math.hypot(dx, dy) * 2.15);
+
+        var wave = document.createElement("span");
+        wave.className = "ui-ripple";
+        wave.setAttribute("aria-hidden", "true");
+        wave.style.width = diameter + "px";
+        wave.style.height = diameter + "px";
+        wave.style.left = localX + "px";
+        wave.style.top = localY + "px";
+        target.appendChild(wave);
+
+        var cleaned = false;
+        var cleanup = function () {
+          if (cleaned) return;
+          cleaned = true;
+          if (wave.parentNode) wave.parentNode.removeChild(wave);
+        };
+        wave.addEventListener("animationend", cleanup, { once: true });
+        wave.addEventListener("animationcancel", cleanup, { once: true });
+        setTimeout(cleanup, 620);
+      },
+      { passive: true }
+    );
+  }
+
+  function cancelDetailsAnimation(details) {
+    if (!details) return;
+    details.removeAttribute("data-details-closing");
+    if (!detailsAnimMap) return;
+    var entry = detailsAnimMap.get(details);
+    if (!entry) return;
+    detailsAnimMap.delete(details);
+    if (entry.anim) {
+      try {
+        entry.anim.cancel();
+      } catch (_) {}
+    }
+    if (entry.content) {
+      entry.content.style.overflow = "";
+    }
+  }
+
+  /* Smooth <details> height animation fallback for Safari / Firefox lacking interpolate-size */
+  function initDetailsAccordionFallback() {
+    var hasNativeIntrinsicAnim = Boolean(
+      window.CSS &&
+        typeof window.CSS.supports === "function" &&
+        window.CSS.supports("interpolate-size", "allow-keywords") &&
+        window.CSS.supports("selector(::details-content)")
+    );
+    if (hasNativeIntrinsicAnim) return;
+
+    document.addEventListener("click", function (event) {
+      if (prefersReducedMotion() || isPrintMode()) return;
+      var summary =
+        event.target && event.target.closest
+          ? event.target.closest(".faq-item > .faq-question, .project-details > .project-details-summary")
+          : null;
+      if (!summary) return;
+      var details = summary.parentElement;
+      if (!details || details.tagName !== "DETAILS") return;
+      var content = summary.nextElementSibling;
+      if (!content || typeof content.animate !== "function") return;
+
+      event.preventDefault();
+
+      var prevEntry = detailsAnimMap ? detailsAnimMap.get(details) : null;
+      var curStyle = window.getComputedStyle(content);
+      var currentH = content.getBoundingClientRect().height;
+      var currentPadTop = curStyle.paddingTop;
+      var currentPadBottom = curStyle.paddingBottom;
+      var isClosing = prevEntry ? prevEntry.direction === "opening" : details.open;
+
+      if (prevEntry && prevEntry.anim) {
+        detailsAnimMap.delete(details);
+        try {
+          prevEntry.anim.cancel();
+        } catch (_) {}
+      }
+
+      content.style.overflow = "clip";
+
+      if (isClosing) {
+        var startH = prevEntry ? currentH : content.offsetHeight;
+        if (startH <= 1) {
+          content.style.overflow = "";
+          details.removeAttribute("data-details-closing");
+          details.open = false;
+          return;
+        }
+        details.setAttribute("data-details-closing", "true");
+        var closeAnim = content.animate(
+          [
+            {
+              maxHeight: startH + "px",
+              paddingTop: currentPadTop,
+              paddingBottom: currentPadBottom,
+              opacity: 1,
+              transform: "translate3d(0, 0, 0)",
+            },
+            {
+              maxHeight: "0px",
+              paddingTop: "0px",
+              paddingBottom: "0px",
+              opacity: 0,
+              transform: "translate3d(0, -4px, 0)",
+            },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+        var closeEntry = { anim: closeAnim, direction: "closing", content: content };
+        if (detailsAnimMap) detailsAnimMap.set(details, closeEntry);
+        closeAnim.onfinish = function () {
+          if (detailsAnimMap && detailsAnimMap.get(details) !== closeEntry) return;
+          if (detailsAnimMap) detailsAnimMap.delete(details);
+          details.removeAttribute("data-details-closing");
+          details.open = false;
+          content.style.overflow = "";
+        };
+        closeAnim.oncancel = function () {
+          if (detailsAnimMap && detailsAnimMap.get(details) !== closeEntry) return;
+          if (detailsAnimMap) detailsAnimMap.delete(details);
+          details.removeAttribute("data-details-closing");
+          content.style.overflow = "";
+        };
+      } else {
+        details.removeAttribute("data-details-closing");
+        details.open = true;
+        var targetStyle = window.getComputedStyle(content);
+        var targetPadTop = targetStyle.paddingTop;
+        var targetPadBottom = targetStyle.paddingBottom;
+        var endH = content.offsetHeight;
+        if (endH <= 1) {
+          content.style.overflow = "";
+          return;
+        }
+        var fromH = prevEntry ? Math.min(currentH, endH) : 0;
+        var openAnim = content.animate(
+          [
+            {
+              maxHeight: fromH + "px",
+              paddingTop: prevEntry ? currentPadTop : "0px",
+              paddingBottom: prevEntry ? currentPadBottom : "0px",
+              opacity: prevEntry ? 0.6 : 0,
+              transform: "translate3d(0, -4px, 0)",
+            },
+            {
+              maxHeight: endH + "px",
+              paddingTop: targetPadTop,
+              paddingBottom: targetPadBottom,
+              opacity: 1,
+              transform: "translate3d(0, 0, 0)",
+            },
+          ],
+          { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+        var openEntry = { anim: openAnim, direction: "opening", content: content };
+        if (detailsAnimMap) detailsAnimMap.set(details, openEntry);
+        openAnim.onfinish = function () {
+          if (detailsAnimMap && detailsAnimMap.get(details) !== openEntry) return;
+          if (detailsAnimMap) detailsAnimMap.delete(details);
+          content.style.overflow = "";
+        };
+        openAnim.oncancel = function () {
+          if (detailsAnimMap && detailsAnimMap.get(details) !== openEntry) return;
+          if (detailsAnimMap) detailsAnimMap.delete(details);
+          content.style.overflow = "";
+        };
+      }
+    });
   }
 
   /* 1. Profile, Role Lens Switcher & Telemetry */
@@ -1183,13 +1490,33 @@
       if (doc.readTime) metaEl.appendChild(el("span", "", "阅读约 " + doc.readTime));
     }
 
-    if (titleEl) titleEl.textContent = doc.title;
-    if (summaryEl) summaryEl.textContent = doc.summary || "";
+    if (titleEl) {
+      titleEl.textContent = doc.title;
+      if (!prefersReducedMotion() && !isPrintMode()) {
+        titleEl.classList.remove("modal-stagger");
+        titleEl.style.setProperty("--stagger-i", "0");
+        void titleEl.offsetWidth;
+        titleEl.classList.add("modal-stagger");
+      }
+    }
+    if (summaryEl) {
+      summaryEl.textContent = doc.summary || "";
+      if (!prefersReducedMotion() && !isPrintMode()) {
+        summaryEl.classList.remove("modal-stagger");
+        summaryEl.style.setProperty("--stagger-i", "1");
+        void summaryEl.offsetWidth;
+        summaryEl.classList.add("modal-stagger");
+      }
+    }
 
     if (bodyEl) {
       bodyEl.textContent = "";
-      doc.sections.forEach(function (sec) {
+      doc.sections.forEach(function (sec, secIdx) {
         var block = el("section", "doc-section");
+        if (!prefersReducedMotion() && !isPrintMode() && secIdx < 4) {
+          block.classList.add("modal-stagger");
+          block.style.setProperty("--stagger-i", String(secIdx + 2));
+        }
         if (sec.heading) {
           block.appendChild(el("h3", "doc-section-heading", sec.heading));
         }
@@ -1219,6 +1546,7 @@
       });
     }
 
+    invalidateDialogClose(dialog);
     if (!dialog.open && typeof dialog.showModal === "function") {
       dialog.showModal();
     }
@@ -1242,6 +1570,7 @@
   /* Backdrop click light-dismiss fallback (for browsers without <dialog closedby="any">, e.g. Safari) */
   function attachLightDismissFallback(dialog) {
     if (!dialog) return;
+    attachDialogCancelExit(dialog);
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       var pointerDownOnDialog = false;
       dialog.addEventListener("pointerdown", function (event) {
@@ -1256,7 +1585,7 @@
           rect.left <= event.clientX &&
           event.clientX <= rect.left + rect.width;
         if (!isDialogContent) {
-          dialog.close();
+          closeAnimatedDialog(dialog, false);
         }
       });
     }
@@ -1409,7 +1738,10 @@
           var card = document.getElementById("proj-" + proj.id);
           if (card) {
             var d = card.querySelector(".project-details");
-            if (d) d.open = true;
+            if (d) {
+              cancelDetailsAnimation(d);
+              d.open = true;
+            }
             syncToggleAllButtonState();
             card.scrollIntoView({
               behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -1509,6 +1841,7 @@
     if (demoDialog && demoDialog.open) demoDialog.close();
 
     hideSlidingPill(pill);
+    invalidateDialogClose(cmdDialog);
 
     if (!cmdDialog.open) {
       cmdDialog.showModal();
@@ -1517,12 +1850,12 @@
 
     if (cmdInput) {
       cmdInput.value = "";
-      filterCmdPalette("");
+      filterCmdPalette("", true);
       cmdInput.focus();
     }
   }
 
-  function filterCmdPalette(query) {
+  function filterCmdPalette(query, staggerReveal) {
     var q = (query || "").trim().toLowerCase();
     if (!q) {
       filteredCmdItems = cmdItems.slice();
@@ -1536,10 +1869,10 @@
       });
     }
     activeCmdIndex = 0;
-    renderCmdList();
+    renderCmdList(Boolean(staggerReveal));
   }
 
-  function renderCmdList() {
+  function renderCmdList(staggerReveal) {
     var listEl = document.getElementById("cmd-list");
     var emptyEl = document.getElementById("cmd-empty");
     var viewport = document.getElementById("cmd-list-viewport");
@@ -1566,6 +1899,10 @@
       opt.setAttribute("role", "option");
       opt.setAttribute("tabindex", "-1");
       opt.setAttribute("aria-selected", idx === activeCmdIndex ? "true" : "false");
+      if (staggerReveal && !prefersReducedMotion() && !isPrintMode() && idx < 8) {
+        opt.classList.add("cmd-item-enter");
+        opt.style.setProperty("--stagger-i", String(idx));
+      }
 
       var main = el("div", "cmd-item-main");
       main.appendChild(el("span", "cmd-item-title", item.title));
@@ -1699,27 +2036,98 @@
     }
   }
 
-  function toggleTheme() {
+  function toggleTheme(triggerEvent) {
     var root = document.documentElement;
     var current = root.getAttribute("data-theme") || "dark";
     var next = current === "dark" ? "light" : "dark";
 
-    window.cancelAnimationFrame(themeSwitchRaf1);
-    window.cancelAnimationFrame(themeSwitchRaf2);
+    var instantSwitch = function () {
+      window.cancelAnimationFrame(themeSwitchRaf1);
+      window.cancelAnimationFrame(themeSwitchRaf2);
+      root.classList.add("theme-switching");
+      applyThemeToDom(next);
+      themeSwitchRaf1 = window.requestAnimationFrame(function () {
+        themeSwitchRaf2 = window.requestAnimationFrame(function () {
+          root.classList.remove("theme-switching");
+        });
+      });
+    };
 
-    root.classList.add("theme-switching");
-    applyThemeToDom(next);
+    if (
+      typeof document.startViewTransition !== "function" ||
+      prefersReducedMotion() ||
+      isPrintMode()
+    ) {
+      instantSwitch();
+      return;
+    }
 
-    themeSwitchRaf1 = window.requestAnimationFrame(function () {
-      themeSwitchRaf2 = window.requestAnimationFrame(function () {
+    /* Resolve circular reveal origin from pointer click or theme button center */
+    var x = window.innerWidth / 2;
+    var y = 32;
+    if (
+      triggerEvent &&
+      typeof triggerEvent.clientX === "number" &&
+      typeof triggerEvent.clientY === "number" &&
+      (triggerEvent.clientX !== 0 || triggerEvent.clientY !== 0)
+    ) {
+      x = triggerEvent.clientX;
+      y = triggerEvent.clientY;
+    } else {
+      var btn = document.getElementById("btn-theme");
+      if (btn) {
+        var r = btn.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          x = r.left + r.width / 2;
+          y = r.top + r.height / 2;
+        }
+      }
+    }
+
+    var maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    var mySeq = ++themeVtSeq;
+
+    try {
+      var transition = document.startViewTransition(function () {
+        /* Suppress per-element color transitions during snapshot capture to prevent inverse-flash */
+        root.classList.add("theme-switching");
+        applyThemeToDom(next);
+        if (document.body) void document.body.offsetHeight;
         root.classList.remove("theme-switching");
       });
-    });
+
+      if (transition && transition.ready && typeof transition.ready.then === "function") {
+        transition.ready
+          .then(function () {
+            if (mySeq !== themeVtSeq) return;
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  "circle(0px at " + x + "px " + y + "px)",
+                  "circle(" + Math.ceil(maxRadius) + "px at " + x + "px " + y + "px)",
+                ],
+              },
+              {
+                duration: 420,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              }
+            );
+          })
+          .catch(function () {});
+      }
+    } catch (_) {
+      instantSwitch();
+    }
   }
 
   function setAllProjectsExpanded(expand) {
     var list = getVisibleProjectDetails();
     list.forEach(function (d) {
+      cancelDetailsAnimation(d);
       d.open = expand;
     });
     syncToggleAllButtonState();
@@ -1942,7 +2350,11 @@
 
   function initControls() {
     var btnTheme = document.getElementById("btn-theme");
-    if (btnTheme) btnTheme.addEventListener("click", toggleTheme);
+    if (btnTheme) {
+      btnTheme.addEventListener("click", function (event) {
+        toggleTheme(event);
+      });
+    }
 
     ["btn-print", "btn-hero-print"].forEach(function (id) {
       var btn = document.getElementById(id);
@@ -2016,12 +2428,13 @@
     var btnCloseDoc = document.getElementById("btn-close-doc");
     if (btnCloseDoc && docDialog) {
       btnCloseDoc.addEventListener("click", function () {
-        docDialog.close();
+        closeAnimatedDialog(docDialog, false);
       });
     }
 
     if (docDialog) {
       docDialog.addEventListener("close", function () {
+        docDialog.removeAttribute("data-closing");
         currentDocId = null;
         if (window.location.hash.indexOf("#doc=") === 0) {
           try {
@@ -2065,12 +2478,13 @@
     var btnCloseCmd = document.getElementById("btn-close-cmd");
     if (btnCloseCmd && cmdDialog) {
       btnCloseCmd.addEventListener("click", function () {
-        cmdDialog.close();
+        closeAnimatedDialog(cmdDialog, false);
       });
     }
 
     if (cmdDialog) {
       cmdDialog.addEventListener("close", function () {
+        cmdDialog.removeAttribute("data-closing");
         hideSlidingPill(cmdPill);
         syncCmdAriaState();
       });
@@ -2107,8 +2521,8 @@
     document.addEventListener("keydown", function (event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (cmdDialog && cmdDialog.open) {
-          cmdDialog.close();
+        if (cmdDialog && cmdDialog.open && cmdDialog.getAttribute("data-closing") !== "true") {
+          closeAnimatedDialog(cmdDialog, false);
         } else {
           openCmdPalette();
         }
@@ -2125,6 +2539,18 @@
     });
   }
 
+  /* Expose shared animation primitives for demos.js */
+  window.__YANGYUTOPIA_UI = {
+    closeDialog: closeAnimatedDialog,
+    invalidateDialogClose: invalidateDialogClose,
+    attachLightDismiss: attachLightDismissFallback,
+    moveSlidingPill: moveSlidingPill,
+    getRelativeLayoutBox: getRelativeLayoutBox,
+    scrollChildHorizontallyIntoView: scrollChildHorizontallyIntoView,
+    prefersReducedMotion: prefersReducedMotion,
+    isPrintMode: isPrintMode,
+  };
+
   renderProfile();
   renderRoleLensTabs();
   renderTelemetry();
@@ -2139,6 +2565,8 @@
   renderFaqs();
   buildCommandIndex();
   initControls();
+  initButtonRipples();
+  initDetailsAccordionFallback();
   initScrollTelemetryAndNavPill();
   initResizeObservers();
   syncDocModalWithUrlHash();

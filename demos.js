@@ -13,6 +13,138 @@
   if (!data || !Array.isArray(data.demos)) return;
 
   var activeDemoId = null;
+  var demoTabsInitialized = false;
+  var demoTabsPillEl = null;
+  var demoSegPrevBoxes = Object.create(null);
+  var lastDemoDialogWidth = 0;
+  var gwPrevChannels = null;
+  var gwNewLogCount = 0;
+
+  function ui() {
+    return window.__YANGYUTOPIA_UI || null;
+  }
+
+  function reducedMotion() {
+    var helpers = ui();
+    if (helpers && typeof helpers.prefersReducedMotion === "function") {
+      return helpers.prefersReducedMotion();
+    }
+    return Boolean(
+      typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function getBox(target, container) {
+    var helpers = ui();
+    if (helpers && typeof helpers.getRelativeLayoutBox === "function") {
+      return helpers.getRelativeLayoutBox(target, container);
+    }
+    var cRect = container.getBoundingClientRect();
+    var tRect = target.getBoundingClientRect();
+    return {
+      x: tRect.left - cRect.left + (container.scrollLeft || 0),
+      y: tRect.top - cRect.top + (container.scrollTop || 0),
+      w: target.offsetWidth || tRect.width || 0,
+      h: target.offsetHeight || tRect.height || 0,
+    };
+  }
+
+  function closeDemoDialog(dialog, immediate) {
+    if (!dialog || !dialog.open) return;
+    var helpers = ui();
+    if (helpers && typeof helpers.closeDialog === "function") {
+      helpers.closeDialog(dialog, immediate);
+    } else {
+      dialog.close();
+    }
+  }
+
+  /* Gliding pill helper for segmented controls (preserves smooth transition across re-renders) */
+  function attachSegmentedPill(container, pillClass, stateKey, activeBtn) {
+    if (!container || !activeBtn) return null;
+    if (stateKey) container.setAttribute("data-seg-key", stateKey);
+    var pill = container.querySelector(":scope > ." + pillClass);
+    if (!pill) {
+      pill = el("span", pillClass);
+      pill.setAttribute("aria-hidden", "true");
+      container.insertBefore(pill, container.firstChild);
+    }
+    container.classList.add("has-pill");
+
+    var sync = function (animateFromPrev) {
+      if (!container.isConnected) return;
+      var box = getBox(activeBtn, container);
+      if (box.w <= 0 || box.h <= 0) return;
+
+      var prev = animateFromPrev && stateKey ? demoSegPrevBoxes[stateKey] : null;
+      if (
+        prev &&
+        !reducedMotion() &&
+        (prev.x !== box.x || prev.y !== box.y || prev.w !== box.w || prev.h !== box.h)
+      ) {
+        pill.setAttribute("data-ready", "false");
+        pill.style.width = prev.w + "px";
+        pill.style.height = prev.h + "px";
+        pill.style.transform = "translate3d(" + prev.x + "px, " + prev.y + "px, 0)";
+        pill.classList.add("is-visible");
+        void pill.offsetWidth;
+        window.requestAnimationFrame(function () {
+          if (!container.isConnected) return;
+          pill.setAttribute("data-ready", "true");
+          pill.style.width = box.w + "px";
+          pill.style.height = box.h + "px";
+          pill.style.transform = "translate3d(" + box.x + "px, " + box.y + "px, 0)";
+        });
+      } else {
+        pill.setAttribute("data-ready", "false");
+        pill.style.width = box.w + "px";
+        pill.style.height = box.h + "px";
+        pill.style.transform = "translate3d(" + box.x + "px, " + box.y + "px, 0)";
+        pill.classList.add("is-visible");
+        window.requestAnimationFrame(function () {
+          if (!container.isConnected) return;
+          pill.setAttribute("data-ready", "true");
+        });
+      }
+
+      if (stateKey) {
+        demoSegPrevBoxes[stateKey] = box;
+      }
+    };
+
+    window.requestAnimationFrame(function () {
+      sync(true);
+    });
+
+    return {
+      pill: pill,
+      moveTo: function (nextBtn, animate) {
+        activeBtn = nextBtn;
+        if (!nextBtn || !container.isConnected) return;
+        var box = getBox(nextBtn, container);
+        if (box.w <= 0 || box.h <= 0) return;
+        pill.setAttribute("data-ready", animate && !reducedMotion() ? "true" : "false");
+        pill.style.width = box.w + "px";
+        pill.style.height = box.h + "px";
+        pill.style.transform = "translate3d(" + box.x + "px, " + box.y + "px, 0)";
+        pill.classList.add("is-visible");
+        if (stateKey) demoSegPrevBoxes[stateKey] = box;
+      },
+    };
+  }
+
+  function snapshotGatewayChannels() {
+    var map = Object.create(null);
+    gwState.channels.forEach(function (ch) {
+      map[ch.id] = {
+        circuit: ch.circuit,
+        quota: ch.quota,
+        sticky: gwState.stickyChannelId === ch.id && ch.circuit !== "OPEN",
+      };
+    });
+    return map;
+  }
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -252,6 +384,7 @@
   }
 
   function prependGwLogs(lines) {
+    gwNewLogCount = Array.isArray(lines) ? lines.length : 0;
     gwState.logs = lines.concat(gwState.logs).slice(0, 14);
   }
 
@@ -285,14 +418,19 @@
     policyRow.appendChild(policyLabelWrap);
 
     var toggleGroup = el("div", "demo-seg-group");
+    var activePolicyBtn = null;
     [
       { id: "semantic-7mod", text: "7 模块语义分流（生产）" },
       { id: "naive-default", text: "通用默认策略（对比）" },
     ].forEach(function (opt) {
       var btn = el("button", "demo-seg-btn", opt.text);
       btn.type = "button";
-      btn.setAttribute("aria-pressed", gwState.policy === opt.id ? "true" : "false");
+      var isPressed = gwState.policy === opt.id;
+      btn.setAttribute("aria-pressed", isPressed ? "true" : "false");
+      if (isPressed) activePolicyBtn = btn;
       btn.addEventListener("click", function () {
+        if (gwState.policy === opt.id) return;
+        gwPrevChannels = snapshotGatewayChannels();
         gwState.policy = opt.id;
         prependGwLogs([
           "[POLICY] 已切换网关策略为「" + opt.text + "」，可点击场景 1 观察容灾链路差异。",
@@ -303,6 +441,7 @@
     });
     policyRow.appendChild(toggleGroup);
     bar.appendChild(policyRow);
+    attachSegmentedPill(toggleGroup, "demo-seg-pill", "gw-policy", activePolicyBtn);
 
     /* Quick Scenario Presets */
     var presetRow = el("div", "demo-action-bar");
@@ -313,6 +452,7 @@
     );
     btnIncident.type = "button";
     btnIncident.addEventListener("click", function () {
+      gwPrevChannels = snapshotGatewayChannels();
       gwState.channels[0].mode = "503";
       gwState.channels[0].circuit = "CLOSED";
       gwState.channels[1].mode = "400_poison";
@@ -328,6 +468,7 @@
     var btnSticky = el("button", "demo-btn", "▶ 场景 2：发起正常请求（测粘性 Cache）");
     btnSticky.type = "button";
     btnSticky.addEventListener("click", function () {
+      gwPrevChannels = snapshotGatewayChannels();
       simulateGatewayRequest(null);
       renderGatewaySandbox(root);
     });
@@ -336,6 +477,7 @@
     var btnClient400 = el("button", "demo-btn", "▶ 场景 3：发送超长非法参数 400");
     btnClient400.type = "button";
     btnClient400.addEventListener("click", function () {
+      gwPrevChannels = snapshotGatewayChannels();
       simulateGatewayRequest("400_context_exceeded");
       renderGatewaySandbox(root);
     });
@@ -344,6 +486,7 @@
     var btnReset = el("button", "demo-btn", "↺ 重置集群");
     btnReset.type = "button";
     btnReset.addEventListener("click", function () {
+      gwPrevChannels = snapshotGatewayChannels();
       resetGatewayCluster();
       renderGatewaySandbox(root);
     });
@@ -370,10 +513,23 @@
 
     /* 4 Upstream Channel Cards */
     var chGrid = el("div", "demo-channel-grid");
+    var prevSnap = gwPrevChannels;
+    var pendingQuotaFills = [];
     gwState.channels.forEach(function (ch) {
       var isTripped = ch.circuit === "OPEN";
       var isSticky = gwState.stickyChannelId === ch.id && !isTripped;
-      var card = el("div", "demo-channel-card" + (isTripped ? " is-tripped" : isSticky ? " is-sticky" : ""));
+      var prevCh = prevSnap && prevSnap[ch.id] ? prevSnap[ch.id] : null;
+      var justTripped = Boolean(prevCh && prevCh.circuit !== "OPEN" && isTripped);
+      var justActivated = Boolean(
+        prevCh &&
+          ((prevCh.circuit === "OPEN" && !isTripped) || (!prevCh.sticky && isSticky))
+      );
+
+      var cardCls =
+        "demo-channel-card" +
+        (isTripped ? " is-tripped" : isSticky ? " is-sticky" : "") +
+        (justTripped ? " is-just-tripped" : justActivated ? " is-just-activated" : "");
+      var card = el("div", cardCls);
 
       var head = el("div", "demo-row-between");
       var titleBox = el("div", "");
@@ -403,7 +559,12 @@
 
       var barTrack = el("div", "demo-quota-track");
       var barFill = el("div", "demo-quota-fill");
-      barFill.style.width = ch.quota + "%";
+      if (prevCh && prevCh.quota !== ch.quota && !reducedMotion()) {
+        barFill.style.width = prevCh.quota + "%";
+        pendingQuotaFills.push({ node: barFill, targetW: ch.quota });
+      } else {
+        barFill.style.width = ch.quota + "%";
+      }
       barTrack.appendChild(barFill);
       card.appendChild(barTrack);
 
@@ -414,6 +575,7 @@
         fBtn.type = "button";
         fBtn.setAttribute("aria-pressed", ch.mode === fm.id ? "true" : "false");
         fBtn.addEventListener("click", function () {
+          gwPrevChannels = snapshotGatewayChannels();
           ch.mode = fm.id;
           if (fm.id === "200" && ch.circuit === "OPEN") {
             ch.circuit = "CLOSED";
@@ -428,6 +590,16 @@
       chGrid.appendChild(card);
     });
     root.appendChild(chGrid);
+    if (pendingQuotaFills.length > 0) {
+      /* Single layout flush so freshly created bars observe initial width before transitioning */
+      void chGrid.offsetWidth;
+      window.requestAnimationFrame(function () {
+        pendingQuotaFills.forEach(function (item) {
+          if (item.node.isConnected) item.node.style.width = item.targetW + "%";
+        });
+      });
+    }
+    gwPrevChannels = snapshotGatewayChannels();
 
     /* State Transition Trace Console */
     var logBox = el("div", "demo-console");
@@ -436,8 +608,15 @@
     var logBody = el("div", "demo-console-body mono");
     logBody.setAttribute("role", "status");
     logBody.setAttribute("aria-live", "polite");
-    gwState.logs.forEach(function (line) {
-      logBody.appendChild(el("div", "demo-console-line", line));
+    var animateCount = gwNewLogCount;
+    gwNewLogCount = 0;
+    gwState.logs.forEach(function (line, idx) {
+      var lineEl = el("div", "demo-console-line", line);
+      if (idx < animateCount && !reducedMotion()) {
+        lineEl.classList.add("is-log-enter");
+        lineEl.style.setProperty("--log-i", String(idx));
+      }
+      logBody.appendChild(lineEl);
     });
     logBox.appendChild(logBody);
     root.appendChild(logBox);
@@ -637,16 +816,23 @@
     bar.appendChild(topRow);
 
     var verRow = el("div", "demo-action-bar");
+    var verSegGroup = el("div", "demo-seg-group");
+    var activeVerBtn = null;
     Object.keys(DRAFT_VERSIONS).forEach(function (vk) {
       var vBtn = el("button", "demo-seg-btn", DRAFT_VERSIONS[vk].label);
       vBtn.type = "button";
-      vBtn.setAttribute("aria-pressed", edState.version === vk ? "true" : "false");
+      var isVerActive = edState.version === vk;
+      vBtn.setAttribute("aria-pressed", isVerActive ? "true" : "false");
+      if (isVerActive) activeVerBtn = vBtn;
       vBtn.addEventListener("click", function () {
+        if (edState.version === vk) return;
         edState.version = vk;
         renderEditorialSandbox(root);
       });
-      verRow.appendChild(vBtn);
+      verSegGroup.appendChild(vBtn);
     });
+    verRow.appendChild(verSegGroup);
+    attachSegmentedPill(verSegGroup, "demo-seg-pill", "ed-version", activeVerBtn);
 
     var bindSelBtn = el("button", "demo-btn", "✎ 将鼠标选中文字设为新批注锚点");
     bindSelBtn.type = "button";
@@ -1062,23 +1248,30 @@
     leftPane.appendChild(artInfo);
 
     var verdictRow = el("div", "demo-seg-group");
+    var activeVerdictBtn = null;
+    var verdictPillCtrl = null;
     [
       { id: "FALSE_NEGATIVE_ADD", text: "漏判补录 (补入商机库)" },
       { id: "FALSE_POSITIVE_REJECT", text: "误判驳回 (非商业软文)" },
     ].forEach(function (v) {
       var vb = el("button", "demo-seg-btn", v.text);
       vb.type = "button";
-      vb.setAttribute("aria-pressed", radarState.verdict === v.id ? "true" : "false");
+      var isCur = radarState.verdict === v.id;
+      vb.setAttribute("aria-pressed", isCur ? "true" : "false");
+      if (isCur) activeVerdictBtn = vb;
       vb.addEventListener("click", function () {
+        if (radarState.verdict === v.id) return;
         radarState.verdict = v.id;
         updateOutput();
         Array.prototype.forEach.call(verdictRow.querySelectorAll(".demo-seg-btn"), function (b, bi) {
           b.setAttribute("aria-pressed", (bi === 0 ? "FALSE_NEGATIVE_ADD" : "FALSE_POSITIVE_REJECT") === radarState.verdict ? "true" : "false");
         });
+        if (verdictPillCtrl) verdictPillCtrl.moveTo(vb, true);
       });
       verdictRow.appendChild(vb);
     });
     leftPane.appendChild(verdictRow);
+    verdictPillCtrl = attachSegmentedPill(verdictRow, "demo-seg-pill", "radar-verdict", activeVerdictBtn);
 
     var taLabel = el("label", "demo-input-label", "商务复核依据备注（实时触发 PII 脱敏与防注入封装）：");
     taLabel.setAttribute("for", "demo-radar-textarea");
@@ -1167,7 +1360,50 @@
   /* ============================================================================
    * Modal Orchestration, Hash Router (#demo=<id>) & Card Button Wiring
    * ============================================================================ */
-  function renderActiveDemoModalContent() {
+  function ensureDemoTabsRendered() {
+    var tabsWrap = document.getElementById("demo-dialog-tabs");
+    if (!tabsWrap || demoTabsInitialized) return;
+    tabsWrap.textContent = "";
+    demoTabsPillEl = el("span", "demo-tabs-pill");
+    demoTabsPillEl.setAttribute("aria-hidden", "true");
+    tabsWrap.appendChild(demoTabsPillEl);
+    tabsWrap.classList.add("has-pill");
+
+    data.demos.forEach(function (d) {
+      var b = el("button", "demo-tab-btn", d.shortLabel);
+      b.type = "button";
+      b.setAttribute("data-demo-id", d.id);
+      b.setAttribute("aria-pressed", d.id === activeDemoId ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (activeDemoId === d.id) return;
+        openDemoModal(d.id, false);
+      });
+      tabsWrap.appendChild(b);
+    });
+    demoTabsInitialized = true;
+  }
+
+  function syncDemoTabsPill(animate) {
+    var tabsWrap = document.getElementById("demo-dialog-tabs");
+    if (!tabsWrap || !demoTabsPillEl) return;
+    var activeBtn = tabsWrap.querySelector('.demo-tab-btn[aria-pressed="true"]');
+    var helpers = ui();
+    if (helpers && typeof helpers.moveSlidingPill === "function") {
+      helpers.moveSlidingPill(tabsWrap, demoTabsPillEl, activeBtn, animate);
+      if (activeBtn && typeof helpers.scrollChildHorizontallyIntoView === "function") {
+        helpers.scrollChildHorizontallyIntoView(tabsWrap, activeBtn, animate);
+      }
+    } else if (activeBtn) {
+      var box = getBox(activeBtn, tabsWrap);
+      demoTabsPillEl.setAttribute("data-ready", animate && !reducedMotion() ? "true" : "false");
+      demoTabsPillEl.style.width = box.w + "px";
+      demoTabsPillEl.style.height = box.h + "px";
+      demoTabsPillEl.style.transform = "translate3d(" + box.x + "px, " + box.y + "px, 0)";
+      demoTabsPillEl.classList.add("is-visible");
+    }
+  }
+
+  function renderActiveDemoModalContent(animateTabs) {
     var meta = findDemoMeta(activeDemoId) || data.demos[0];
     if (!meta) return;
     activeDemoId = meta.id;
@@ -1182,17 +1418,10 @@
 
     if (copyBtn) copyBtn.removeAttribute("data-copied");
 
+    ensureDemoTabsRendered();
     if (tabsWrap) {
-      tabsWrap.textContent = "";
-      data.demos.forEach(function (d) {
-        var b = el("button", "demo-tab-btn", d.shortLabel);
-        b.type = "button";
-        b.setAttribute("aria-pressed", d.id === activeDemoId ? "true" : "false");
-        b.addEventListener("click", function () {
-          if (activeDemoId === d.id) return;
-          openDemoModal(d.id, false);
-        });
-        tabsWrap.appendChild(b);
+      Array.prototype.forEach.call(tabsWrap.querySelectorAll(".demo-tab-btn"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-demo-id") === activeDemoId ? "true" : "false");
       });
     }
 
@@ -1208,9 +1437,19 @@
       } else if (activeDemoId === "radar-envelope") {
         renderRadarSandbox(stageEl);
       }
+
+      if (!reducedMotion()) {
+        stageEl.classList.remove("is-swapping");
+        void stageEl.offsetWidth;
+        stageEl.classList.add("is-swapping");
+      }
     }
 
     if (scrollEl) scrollEl.scrollTop = 0;
+
+    window.requestAnimationFrame(function () {
+      syncDemoTabsPill(Boolean(animateTabs));
+    });
   }
 
   function openDemoModal(demoId, skipHistoryPush) {
@@ -1223,12 +1462,20 @@
     if (docDialog && docDialog.open) docDialog.close();
     if (cmdDialog && cmdDialog.open) cmdDialog.close();
 
+    var wasAlreadyOpen = Boolean(dialog.open);
     activeDemoId = meta.id;
-    renderActiveDemoModalContent();
+    var helpers = ui();
+    if (helpers && typeof helpers.invalidateDialogClose === "function") {
+      helpers.invalidateDialogClose(dialog);
+    } else {
+      dialog.removeAttribute("data-closing");
+    }
 
     if (!dialog.open && typeof dialog.showModal === "function") {
       dialog.showModal();
     }
+    lastDemoDialogWidth = dialog.offsetWidth || 0;
+    renderActiveDemoModalContent(wasAlreadyOpen);
 
     if (!skipHistoryPush) {
       try {
@@ -1317,12 +1564,15 @@
 
     if (closeBtn && dialog) {
       closeBtn.addEventListener("click", function () {
-        dialog.close();
+        closeDemoDialog(dialog, false);
       });
     }
 
     if (dialog) {
-      if (!("closedBy" in HTMLDialogElement.prototype)) {
+      var helpers = ui();
+      if (helpers && typeof helpers.attachLightDismiss === "function") {
+        helpers.attachLightDismiss(dialog);
+      } else if (!("closedBy" in HTMLDialogElement.prototype)) {
         var downOnBackdrop = false;
         dialog.addEventListener("pointerdown", function (e) {
           downOnBackdrop = e.target === dialog;
@@ -1335,18 +1585,56 @@
             e.clientY <= r.top + r.height &&
             r.left <= e.clientX &&
             e.clientX <= r.left + r.width;
-          if (!inside) dialog.close();
+          if (!inside) closeDemoDialog(dialog, false);
         });
       }
 
       dialog.addEventListener("close", function () {
+        dialog.removeAttribute("data-closing");
         activeDemoId = null;
+        lastDemoDialogWidth = 0;
+        demoSegPrevBoxes = Object.create(null);
         if (window.location.hash.indexOf("#demo=") === 0) {
           try {
             history.replaceState(null, "", window.location.pathname + window.location.search);
           } catch (_) {}
         }
       });
+    }
+
+    var resyncDemoPills = function () {
+      if (!dialog || !dialog.open) return;
+      var nextW = dialog.offsetWidth || 0;
+      if (lastDemoDialogWidth > 0 && Math.abs(nextW - lastDemoDialogWidth) < 1) {
+        return;
+      }
+      lastDemoDialogWidth = nextW;
+      syncDemoTabsPill(false);
+      var segGroups = dialog.querySelectorAll(".demo-seg-group.has-pill");
+      Array.prototype.forEach.call(segGroups, function (grp) {
+        var pill = grp.querySelector(":scope > .demo-seg-pill");
+        var active = grp.querySelector('.demo-seg-btn[aria-pressed="true"]');
+        if (!pill || !active) return;
+        var box = getBox(active, grp);
+        if (box.w <= 0 || box.h <= 0) return;
+        pill.setAttribute("data-ready", "false");
+        pill.style.width = box.w + "px";
+        pill.style.height = box.h + "px";
+        pill.style.transform = "translate3d(" + box.x + "px, " + box.y + "px, 0)";
+        pill.classList.add("is-visible");
+        var segKey = grp.getAttribute("data-seg-key");
+        if (segKey) demoSegPrevBoxes[segKey] = box;
+        window.requestAnimationFrame(function () {
+          if (pill.isConnected) pill.setAttribute("data-ready", "true");
+        });
+      });
+    };
+
+    if (typeof ResizeObserver === "function" && dialog) {
+      var demoRo = new ResizeObserver(resyncDemoPills);
+      demoRo.observe(dialog);
+    } else {
+      window.addEventListener("resize", resyncDemoPills, { passive: true });
     }
 
     if (copyBtn) {

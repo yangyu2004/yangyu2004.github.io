@@ -8,10 +8,33 @@
   --ease-silky: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
   --dur-press: 80ms;
   --dur-fast: 160ms;
   --dur-base: 190ms;
   --dur-glide: 220ms;
+  --dur-spring: 340ms;
+  --dur-sheet: 300ms;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141 4.4%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017 19.3%,
+      1.041 21.8%,
+      1.038 24.8%,
+      1.011 32.1%,
+      0.996 40.2%,
+      1.001 58.6%,
+      1
+    );
+  }
 }
 
 :root,
@@ -85,11 +108,19 @@
   transition: none !important;
 }
 
+/* Theme Toggler Circular View Transition (Animate UI Theme Toggler style) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 170ms;
-  animation-timing-function: var(--ease-silky);
+  animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 *,
@@ -245,6 +276,47 @@ a {
   opacity: 1;
   transform: scale(1);
   filter: blur(0);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .morph-btn[data-copied="true"] .morph-layer.is-copied {
+    transition:
+      opacity var(--dur-fast) var(--ease-silky),
+      transform var(--dur-spring) var(--ease-spring),
+      filter var(--dur-fast) var(--ease-silky);
+  }
+}
+
+/* Animate UI Ripple Effect (scoped exclusively to designated buttons, pure compositor layer) */
+@keyframes uiRippleExpand {
+  from {
+    transform: translate3d(-50%, -50%, 0) scale(0);
+    opacity: 0.24;
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.ui-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: currentColor;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  animation: uiRippleExpand 520ms var(--ease-expo) forwards;
+}
+
+/* Hover shimmer sweep on primary / interactive showcase buttons */
+@keyframes uiShimmerSweep {
+  from {
+    transform: translate3d(-135%, 0, 0) skewX(-22deg);
+  }
+  to {
+    transform: translate3d(235%, 0, 0) skewX(-22deg);
+  }
 }
 
 /* Reading / scroll progress hairline */
@@ -462,15 +534,17 @@ a {
 }
 
 .theme-toggle-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
+  overflow: hidden;
 }
 
 .theme-toggle-btn svg {
   grid-area: 1 / 1;
   transition:
     opacity var(--dur-fast) var(--ease-silky),
-    transform var(--dur-fast) var(--ease-silky),
+    transform var(--dur-spring) var(--ease-spring),
     filter var(--dur-fast) var(--ease-silky);
 }
 
@@ -482,7 +556,7 @@ a {
 
 [data-theme="dark"] .icon-moon {
   opacity: 0;
-  transform: scale(0.84) rotate(20deg);
+  transform: scale(0.76) rotate(40deg);
   filter: blur(1.5px);
   pointer-events: none;
 }
@@ -495,9 +569,23 @@ a {
 
 [data-theme="light"] .icon-sun {
   opacity: 0;
-  transform: scale(0.84) rotate(-20deg);
+  transform: scale(0.76) rotate(-40deg);
   filter: blur(1.5px);
   pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .theme-toggle-btn:hover svg {
+    transform: scale(1.08) rotate(12deg);
+  }
+
+  [data-theme="dark"] .theme-toggle-btn:hover .icon-moon {
+    transform: scale(0.76) rotate(40deg);
+  }
+
+  [data-theme="light"] .theme-toggle-btn:hover .icon-sun {
+    transform: scale(0.76) rotate(-40deg);
+  }
 }
 
 /* Main Page Shell */
@@ -734,6 +822,9 @@ h1 {
 }
 
 .action-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -748,11 +839,22 @@ h1 {
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transform: scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
     border-color var(--dur-fast) var(--ease-silky),
     background-color var(--dur-fast) var(--ease-silky),
-    transform var(--dur-base) var(--ease-silky);
+    box-shadow var(--dur-fast) var(--ease-silky),
+    transform var(--dur-spring) var(--ease-spring);
+}
+
+.action-pill > :not(.ui-ripple) {
+  position: relative;
+  z-index: 1;
+}
+
+.action-pill svg {
+  flex-shrink: 0;
+  transition: transform var(--dur-spring) var(--ease-spring);
 }
 
 .action-pill.morph-btn {
@@ -764,8 +866,26 @@ h1 {
   background-color: var(--bg-surface-hover);
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .action-pill:hover {
+    transform: translate3d(0, -1px, 0) scale(1);
+  }
+
+  #btn-hero-demo:hover svg {
+    transform: translate3d(2px, 0, 0) scale(1.06);
+  }
+
+  #btn-hero-print:hover svg {
+    transform: translate3d(0, 1.5px, 0);
+  }
+
+  #hero-github:hover svg {
+    transform: scale(1.08);
+  }
+}
+
 .action-pill:active {
-  transform: scale(0.97);
+  transform: translate3d(0, 0, 0) scale(0.96);
   transition-duration: var(--dur-press);
   transition-timing-function: var(--ease-press);
 }
@@ -779,6 +899,53 @@ h1 {
 
 .action-pill.primary:hover {
   background-color: var(--btn-primary-hover);
+}
+
+.action-pill.primary::after,
+#btn-hero-demo::after,
+.project-demo-btn::after,
+.demo-btn.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-135%, 0, 0) skewX(-22deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-theme="dark"] .action-pill.primary::after,
+[data-theme="dark"] .demo-btn.primary::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(9, 10, 13, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] #btn-hero-demo::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .action-pill.primary:hover::after,
+  #btn-hero-demo:hover::after,
+  .project-demo-btn:hover::after,
+  .demo-btn.primary:hover::after {
+    animation: uiShimmerSweep 620ms var(--ease-expo) 1;
+  }
 }
 
 /* Telemetry Grid (Balanced 2x2 Outcome Matrix) */
@@ -1472,6 +1639,9 @@ h2 {
 }
 
 .project-doc-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -1485,19 +1655,25 @@ h2 {
   border: 1px solid var(--accent-badge-border);
   border-radius: 5px;
   cursor: pointer;
-  transform: scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
     border-color var(--dur-fast) var(--ease-silky),
     background-color var(--dur-fast) var(--ease-silky),
-    transform var(--dur-base) var(--ease-silky);
+    transform var(--dur-spring) var(--ease-spring);
 }
 
 .project-doc-btn:hover {
   border-color: var(--accent-status);
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-doc-btn:hover {
+    transform: translate3d(0, -1px, 0) scale(1);
+  }
+}
+
 .project-doc-btn:active {
-  transform: scale(0.97);
+  transform: translate3d(0, 0, 0) scale(0.96);
   transition-duration: var(--dur-press);
   transition-timing-function: var(--ease-press);
 }
@@ -1555,38 +1731,65 @@ h2 {
   rotate: -90deg;
 }
 
-.project-details[open] > .project-details-summary {
+.project-details[open]:not([data-details-closing="true"]) > .project-details-summary {
   color: var(--text-primary);
 }
 
-.project-details[open] > .project-details-summary::before {
+.project-details[open]:not([data-details-closing="true"]) > .project-details-summary::before {
   rotate: 0deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .project-details-summary::before {
-    transition: rotate 180ms var(--ease-silky);
+    transition: rotate 240ms var(--ease-spring);
   }
 }
 
-@supports selector(::details-content) {
-  .project-details::details-content {
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .project-details::details-content,
+  .faq-item::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
   }
 
-  .project-details:not([open])::details-content {
+  .project-details:not([open])::details-content,
+  .faq-item:not([open])::details-content {
     block-size: 0;
+    opacity: 0;
+  }
+
+  .project-details[open]::details-content,
+  .faq-item[open]::details-content {
+    opacity: 1;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .project-details::details-content {
+    .project-details::details-content,
+    .faq-item::details-content {
       transition:
-        block-size var(--dur-glide) var(--ease-silky),
-        content-visibility var(--dur-glide) var(--ease-silky),
-        display var(--dur-glide) var(--ease-silky);
+        block-size 260ms var(--ease-expo),
+        opacity 200ms var(--ease-silky),
+        content-visibility 260ms var(--ease-expo),
+        display 260ms var(--ease-expo);
       transition-behavior: allow-discrete;
+    }
+
+    .project-details-body,
+    .faq-answer-wrap {
+      transition: transform 240ms var(--ease-expo), opacity 200ms var(--ease-silky);
+    }
+
+    .project-details:not([open]) > .project-details-body,
+    .faq-item:not([open]) > .faq-answer-wrap {
+      transform: translate3d(0, -4px, 0);
+      opacity: 0;
+    }
+
+    .project-details[open] > .project-details-body,
+    .faq-item[open] > .faq-answer-wrap {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
     }
   }
 }
@@ -1959,6 +2162,9 @@ h2 {
 }
 
 .inline-copy {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 0.1875rem 0.625rem;
   font-family: inherit;
   font-size: 0.75rem;
@@ -1967,12 +2173,17 @@ h2 {
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   cursor: pointer;
-  transform: scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
     color var(--dur-fast) var(--ease-silky),
     border-color var(--dur-fast) var(--ease-silky),
     background-color var(--dur-fast) var(--ease-silky),
-    transform var(--dur-base) var(--ease-silky);
+    transform var(--dur-spring) var(--ease-spring);
+}
+
+.inline-copy > :not(.ui-ripple) {
+  position: relative;
+  z-index: 1;
 }
 
 .inline-copy:hover {
@@ -1981,7 +2192,7 @@ h2 {
 }
 
 .inline-copy:active {
-  transform: scale(0.97);
+  transform: translate3d(0, 0, 0) scale(0.95);
   transition-duration: var(--dur-press);
   transition-timing-function: var(--ease-press);
 }
@@ -2006,7 +2217,7 @@ kbd {
   color: var(--text-secondary);
 }
 
-/* Native Modal Dialogs (overflow: hidden + border-deducted surface fixes 2px outer double-scrollbar) */
+/* Native Modal Dialogs (Animate UI Dialog / Command / Mobile Sheet motion + cross-browser top-layer exit) */
 dialog.modal-dialog {
   position: fixed;
   inset: 0;
@@ -2019,6 +2230,15 @@ dialog.modal-dialog {
   color: var(--text-primary);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
   max-height: min(86vh, 52rem);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-silky),
+    transform 240ms var(--ease-expo);
+}
+
+dialog.modal-dialog:not([open]),
+dialog.modal-dialog[data-closing="true"] {
+  pointer-events: none;
 }
 
 dialog.modal-dialog:modal {
@@ -2029,53 +2249,164 @@ dialog.modal-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: var(--backdrop-bg);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-silky);
 }
 
-@supports (transition-behavior: allow-discrete) {
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.modal-dialog {
-      opacity: 0;
-      transform: scale(0.96) translateY(6px);
+@supports (overlay: auto) and (transition-behavior: allow-discrete) {
+  dialog.modal-dialog {
+    transition:
+      opacity 200ms var(--ease-silky),
+      transform 240ms var(--ease-expo),
+      overlay 240ms var(--ease-expo),
+      display 240ms var(--ease-expo);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.modal-dialog::backdrop {
+    transition:
+      opacity 220ms var(--ease-silky),
+      overlay 220ms var(--ease-silky),
+      display 220ms var(--ease-silky);
+    transition-behavior: allow-discrete;
+  }
+}
+
+dialog.modal-dialog[open]:not([data-closing="true"]) {
+  opacity: 1;
+}
+
+dialog.modal-dialog[open]:not([data-closing="true"])::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.modal-dialog[open]:not([data-closing="true"]) {
+    opacity: 0;
+  }
+
+  dialog.modal-dialog[open]:not([data-closing="true"])::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.doc-dialog {
+    transform: translate3d(0, 14px, 0) scale(0.975);
+    transition:
+      opacity 210ms var(--ease-silky),
+      transform 280ms var(--ease-expo);
+  }
+
+  dialog.cmd-dialog {
+    transform: translate3d(0, -10px, 0) scale(0.968);
+    transition:
+      opacity 180ms var(--ease-silky),
+      transform var(--dur-spring) var(--ease-spring);
+  }
+
+  dialog.demo-dialog {
+    transform: translate3d(0, 12px, 0) scale(0.962);
+    transition:
+      opacity 200ms var(--ease-silky),
+      transform var(--dur-spring) var(--ease-spring);
+  }
+
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    dialog.doc-dialog {
       transition:
-        opacity 200ms var(--ease-expo),
-        transform 200ms var(--ease-expo),
-        overlay 200ms var(--ease-expo),
-        display 200ms var(--ease-expo);
+        opacity 210ms var(--ease-silky),
+        transform 280ms var(--ease-expo),
+        overlay 280ms var(--ease-expo),
+        display 280ms var(--ease-expo);
       transition-behavior: allow-discrete;
     }
 
-    dialog.modal-dialog[open] {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-
-    @starting-style {
-      dialog.modal-dialog[open] {
-        opacity: 0;
-        transform: scale(0.96) translateY(6px);
-      }
-    }
-
-    dialog.modal-dialog::backdrop {
-      opacity: 0;
+    dialog.cmd-dialog {
       transition:
-        opacity 200ms var(--ease-expo),
-        overlay 200ms var(--ease-expo),
-        display 200ms var(--ease-expo);
+        opacity 180ms var(--ease-silky),
+        transform var(--dur-spring) var(--ease-spring),
+        overlay 220ms var(--ease-expo),
+        display 220ms var(--ease-expo);
       transition-behavior: allow-discrete;
     }
 
-    dialog.modal-dialog[open]::backdrop {
-      opacity: 1;
+    dialog.demo-dialog {
+      transition:
+        opacity 200ms var(--ease-silky),
+        transform var(--dur-spring) var(--ease-spring),
+        overlay 260ms var(--ease-expo),
+        display 260ms var(--ease-expo);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  dialog.modal-dialog[open]:not([data-closing="true"]) {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  dialog.modal-dialog[data-closing="true"] {
+    opacity: 0;
+    transition:
+      opacity 170ms var(--ease-silky),
+      transform 190ms var(--ease-silky);
+  }
+
+  dialog.doc-dialog[data-closing="true"] {
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+
+  dialog.cmd-dialog[data-closing="true"] {
+    transform: translate3d(0, -8px, 0) scale(0.975);
+  }
+
+  dialog.demo-dialog[data-closing="true"] {
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+
+  dialog.modal-dialog[data-closing="true"]::backdrop {
+    opacity: 0;
+    transition: opacity 170ms var(--ease-silky);
+  }
+
+  @starting-style {
+    dialog.doc-dialog[open]:not([data-closing="true"]) {
+      transform: translate3d(0, 14px, 0) scale(0.975);
     }
 
-    @starting-style {
-      dialog.modal-dialog[open]::backdrop {
-        opacity: 0;
-      }
+    dialog.cmd-dialog[open]:not([data-closing="true"]) {
+      transform: translate3d(0, -10px, 0) scale(0.968);
     }
+
+    dialog.demo-dialog[open]:not([data-closing="true"]) {
+      transform: translate3d(0, 12px, 0) scale(0.962);
+    }
+  }
+}
+
+/* Modal content & command item staggered entrance */
+@keyframes modalStaggerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-stagger {
+    animation: modalStaggerIn 240ms var(--ease-expo) both;
+    animation-delay: calc(var(--stagger-i, 0) * 32ms);
+  }
+
+  .cmd-item-enter {
+    animation: modalStaggerIn 190ms var(--ease-expo) both;
+    animation-delay: calc(var(--stagger-i, 0) * 18ms);
   }
 }
 
@@ -2462,37 +2793,69 @@ dialog.modal-dialog::backdrop {
   border-color: var(--border-strong);
 }
 
+.faq-item[open]:not([data-details-closing="true"]) {
+  border-color: var(--border-strong);
+}
+
 .faq-question {
+  position: relative;
   list-style: none;
   cursor: pointer;
-  padding: 0.8125rem 1.0625rem;
+  padding: 0.8125rem 2.75rem 0.8125rem 1.0625rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.875rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary);
   user-select: none;
+  transition: color var(--dur-fast) var(--ease-silky);
 }
 
 .faq-question::-webkit-details-marker {
   display: none;
 }
 
+/* Smooth dual-bar plus-to-minus icon (morphs via compositor transform, zero DOM changes) */
+.faq-question::before,
 .faq-question::after {
-  content: "+";
-  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  transition: transform var(--dur-fast) var(--ease-silky), color var(--dur-fast) var(--ease-silky);
+  content: "";
+  position: absolute;
+  right: 1.0625rem;
+  top: 50%;
+  width: 0.6875rem;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: var(--text-muted);
+  pointer-events: none;
+  transition:
+    transform 240ms var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-silky),
+    background-color var(--dur-fast) var(--ease-silky);
 }
 
-.faq-item[open] .faq-question::after {
-  content: "−";
-  color: var(--accent-badge-text);
+.faq-question::before {
+  transform: translate3d(0, -50%, 0) rotate(0deg);
+}
+
+.faq-question::after {
+  transform: translate3d(0, -50%, 0) rotate(90deg);
+}
+
+.faq-question:hover::before,
+.faq-question:hover::after {
+  background-color: var(--text-primary);
+}
+
+.faq-item[open]:not([data-details-closing="true"]) > .faq-question::before {
+  background-color: var(--accent-badge-text);
+  transform: translate3d(0, -50%, 0) rotate(180deg);
+}
+
+.faq-item[open]:not([data-details-closing="true"]) > .faq-question::after {
+  background-color: var(--accent-badge-text);
+  transform: translate3d(0, -50%, 0) rotate(180deg) scaleX(0);
+  opacity: 0;
 }
 
 .faq-answer-wrap {
@@ -2590,37 +2953,100 @@ dialog.modal-dialog::backdrop {
 }
 
 .demo-tabs {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.3125rem;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: 8px;
+  background-color: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.demo-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.demo-tabs-pill,
+.demo-seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, height;
+}
+
+.demo-tabs-pill {
+  background-color: var(--btn-primary-bg);
+}
+
+.demo-seg-pill {
+  border-radius: 5px;
+  background-color: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.demo-tabs-pill[data-ready="true"],
+.demo-seg-pill[data-ready="true"] {
+  transition:
+    transform var(--dur-glide) var(--ease-expo),
+    width var(--dur-glide) var(--ease-expo),
+    height var(--dur-glide) var(--ease-expo),
+    opacity var(--dur-fast) var(--ease-silky);
+}
+
+.demo-tabs-pill.is-visible,
+.demo-seg-pill.is-visible {
+  opacity: 1;
 }
 
 .demo-tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  white-space: nowrap;
   font-family: inherit;
   font-size: 0.78125rem;
   font-weight: 550;
   padding: 0.28rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  border: 0;
+  background-color: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transform: scale(1);
   transition:
     color var(--dur-fast) var(--ease-silky),
-    border-color var(--dur-fast) var(--ease-silky),
-    background-color var(--dur-fast) var(--ease-silky);
+    transform var(--dur-spring) var(--ease-spring);
 }
 
 .demo-tab-btn:hover {
   color: var(--text-primary);
-  border-color: var(--border-strong);
+}
+
+.demo-tab-btn:active {
+  transform: scale(0.96);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
 }
 
 .demo-tab-btn[aria-pressed="true"] {
-  background-color: var(--btn-primary-bg);
   color: var(--btn-primary-text);
-  border-color: var(--btn-primary-bg);
+}
+
+.demo-tabs:not(.has-pill) .demo-tab-btn[aria-pressed="true"] {
+  background-color: var(--btn-primary-bg);
 }
 
 .demo-modal-scroll {
@@ -2647,6 +3073,23 @@ dialog.modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.8125rem;
+}
+
+@keyframes demoStageSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-stage.is-swapping {
+    animation: demoStageSwap 220ms var(--ease-expo) both;
+  }
 }
 
 .demo-control-card,
@@ -2681,6 +3124,7 @@ dialog.modal-dialog::backdrop {
 }
 
 .demo-seg-group {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0.25rem;
@@ -2688,9 +3132,12 @@ dialog.modal-dialog::backdrop {
   border-radius: 7px;
   background-color: var(--bg-code);
   border: 1px solid var(--border-subtle);
+  max-width: 100%;
 }
 
 .demo-seg-btn {
+  position: relative;
+  z-index: 1;
   font-family: inherit;
   font-size: 0.75rem;
   font-weight: 550;
@@ -2700,11 +3147,28 @@ dialog.modal-dialog::backdrop {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transform: scale(1);
+  transition:
+    color var(--dur-fast) var(--ease-silky),
+    transform var(--dur-spring) var(--ease-spring);
+}
+
+.demo-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.demo-seg-btn:active {
+  transform: scale(0.96);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
 }
 
 .demo-seg-btn[aria-pressed="true"] {
-  background-color: var(--bg-surface);
   color: var(--text-primary);
+}
+
+.demo-seg-group:not(.has-pill) .demo-seg-btn[aria-pressed="true"] {
+  background-color: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
@@ -2716,6 +3180,9 @@ dialog.modal-dialog::backdrop {
 }
 
 .demo-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   font-family: inherit;
   font-size: 0.78125rem;
   font-weight: 550;
@@ -2725,14 +3192,22 @@ dialog.modal-dialog::backdrop {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   cursor: pointer;
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
     border-color var(--dur-fast) var(--ease-silky),
-    background-color var(--dur-fast) var(--ease-silky);
+    background-color var(--dur-fast) var(--ease-silky),
+    transform var(--dur-spring) var(--ease-spring);
 }
 
 .demo-btn:hover {
   border-color: var(--border-strong);
   background-color: var(--bg-surface-hover);
+}
+
+.demo-btn:active {
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
 }
 
 .demo-btn.primary {
@@ -2787,15 +3262,57 @@ dialog.modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  transition:
+    border-color 220ms var(--ease-silky),
+    box-shadow 220ms var(--ease-silky),
+    opacity 200ms var(--ease-silky);
 }
 
 .demo-channel-card.is-sticky {
   border-color: var(--accent-badge-border);
+  box-shadow: 0 0 0 1px var(--accent-badge-bg);
 }
 
 .demo-channel-card.is-tripped {
   border-color: rgba(239, 68, 68, 0.45);
   opacity: 0.88;
+}
+
+@keyframes demoTripPulse {
+  0% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.42);
+  }
+  25% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  55% {
+    transform: translate3d(2px, 0, 0);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes demoActivePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.36);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-channel-card.is-just-tripped {
+    animation: demoTripPulse 420ms var(--ease-expo) 1;
+  }
+
+  .demo-channel-card.is-just-activated {
+    animation: demoActivePulse 520ms var(--ease-expo) 1;
+  }
 }
 
 .demo-pool-tag {
@@ -2860,7 +3377,7 @@ dialog.modal-dialog::backdrop {
   height: 100%;
   border-radius: 9999px;
   background-color: var(--accent-status);
-  transition: width var(--dur-base) var(--ease-silky);
+  transition: width 320ms var(--ease-expo), background-color 220ms var(--ease-silky);
 }
 
 .demo-channel-card.is-tripped .demo-quota-fill {
@@ -2883,6 +3400,23 @@ dialog.modal-dialog::backdrop {
   background-color: var(--bg-chip);
   color: var(--text-secondary);
   cursor: pointer;
+  transform: scale(1);
+  transition:
+    color var(--dur-fast) var(--ease-silky),
+    border-color var(--dur-fast) var(--ease-silky),
+    background-color var(--dur-fast) var(--ease-silky),
+    transform var(--dur-spring) var(--ease-spring);
+}
+
+.demo-chip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.demo-chip-btn:active {
+  transform: scale(0.95);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-press);
 }
 
 .demo-chip-btn[aria-pressed="true"] {
@@ -2925,6 +3459,24 @@ dialog.modal-dialog::backdrop {
 .demo-console-line:first-child {
   color: var(--text-primary);
   font-weight: 550;
+}
+
+@keyframes demoLogSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, -3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-console-line.is-log-enter {
+    animation: demoLogSlideIn 220ms var(--ease-expo) both;
+    animation-delay: calc(var(--log-i, 0) * 35ms);
+  }
 }
 
 .demo-fallback-banner {
@@ -3203,6 +3755,124 @@ dialog.modal-dialog::backdrop {
     align-items: flex-start;
     gap: 0.375rem;
   }
+
+  /* Mobile Bottom-Sheet Drawer adaptation for Doc Reader & Architecture Sandboxes */
+  dialog.doc-dialog,
+  dialog.demo-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0 0;
+    border-radius: 16px 16px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+
+  dialog.doc-dialog .modal-surface,
+  dialog.demo-dialog .modal-surface {
+    max-height: calc(90vh - 1px);
+    max-height: calc(90dvh - 1px);
+    background-image: linear-gradient(
+      to bottom,
+      var(--bg-surface-elevated) 1.25rem,
+      transparent 1.25rem
+    );
+  }
+
+  dialog.doc-dialog .modal-surface::before,
+  dialog.demo-dialog .modal-surface::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 0.25rem;
+    margin: 0.5rem auto 0.25rem;
+    border-radius: 9999px;
+    background-color: var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  dialog.doc-dialog .doc-modal-header,
+  dialog.demo-dialog .doc-modal-header {
+    padding: 0.375rem 1rem 0.75rem;
+  }
+
+  dialog.demo-dialog .demo-modal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  dialog.demo-dialog .doc-modal-actions {
+    justify-content: flex-end;
+  }
+
+  dialog.doc-dialog .doc-modal-scroll,
+  dialog.demo-dialog .demo-modal-scroll {
+    padding: 1rem 1rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .demo-seg-btn {
+    text-align: left;
+  }
+
+  /* Mobile Command Palette stays top-anchored so virtual keyboard never covers results */
+  dialog.cmd-dialog {
+    width: calc(100vw - 1.25rem);
+    max-width: calc(100vw - 1.25rem);
+    margin: max(0.875rem, env(safe-area-inset-top, 0px)) auto auto;
+    max-height: min(68vh, 28rem);
+    max-height: min(68dvh, 28rem);
+  }
+
+  dialog.cmd-dialog .cmd-surface {
+    max-height: calc(min(68vh, 28rem) - 2px);
+    max-height: calc(min(68dvh, 28rem) - 2px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.doc-dialog,
+    dialog.demo-dialog {
+      transform: translate3d(0, 100%, 0);
+      transition:
+        opacity 200ms var(--ease-silky),
+        transform var(--dur-sheet) var(--ease-expo);
+    }
+
+    @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+      dialog.doc-dialog,
+      dialog.demo-dialog {
+        transition:
+          opacity 200ms var(--ease-silky),
+          transform var(--dur-sheet) var(--ease-expo),
+          overlay var(--dur-sheet) var(--ease-expo),
+          display var(--dur-sheet) var(--ease-expo);
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    dialog.doc-dialog[open]:not([data-closing="true"]),
+    dialog.demo-dialog[open]:not([data-closing="true"]) {
+      transform: translate3d(0, 0, 0);
+    }
+
+    dialog.doc-dialog[data-closing="true"],
+    dialog.demo-dialog[data-closing="true"] {
+      opacity: 0;
+      transform: translate3d(0, 100%, 0);
+      transition:
+        opacity 180ms var(--ease-silky),
+        transform 220ms var(--ease-silky);
+    }
+
+    @starting-style {
+      dialog.doc-dialog[open]:not([data-closing="true"]),
+      dialog.demo-dialog[open]:not([data-closing="true"]) {
+        transform: translate3d(0, 100%, 0);
+      }
+    }
+  }
 }
 
 @media (max-width: 479px) {
@@ -3220,10 +3890,6 @@ dialog.modal-dialog::backdrop {
     padding: 0;
     justify-content: center;
   }
-
-  .doc-modal-scroll {
-    padding: 1.25rem 1rem 1.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3239,8 +3905,19 @@ dialog.modal-dialog::backdrop {
     transition: none !important;
   }
 
-  @supports selector(::details-content) {
-    .project-details::details-content {
+  dialog.modal-dialog::backdrop {
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .project-details::details-content,
+    .faq-item::details-content {
       transition: none !important;
     }
   }
@@ -3314,6 +3991,9 @@ dialog.modal-dialog::backdrop {
   .filter-pill,
   .stack-filter-pill,
   .cmd-active-pill,
+  .demo-tabs-pill,
+  .demo-seg-pill,
+  .ui-ripple,
   dialog {
     display: none !important;
   }
